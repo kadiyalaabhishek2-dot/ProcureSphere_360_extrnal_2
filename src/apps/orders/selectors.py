@@ -43,6 +43,19 @@ def scope_purchase_orders_queryset(qs, user):
     if role_code == Role.REQUESTER:
         return qs.filter(Q(created_by=user) | Q(requisition__requester=user))
 
+    # Department Approver scoping (docs/rbac_matrix.md: R (Dept)): when bound to a
+    # department, scope POs to that department (plus managed cost centers / own requests);
+    # organization-wide approvers (department=None) fall through to organization scoping.
+    if role_code == Role.DEPT_APPROVER and getattr(user, "department_id", None):
+        dept_id = user.department_id
+        return qs.filter(
+            Q(created_by=user)
+            | Q(requisition__requester=user)
+            | Q(cost_center__department_id=dept_id)
+            | Q(requisition__department_id=dept_id)
+            | Q(cost_center__manager=user)
+        ).distinct()
+
     # Organization-level scoping for internal roles (Auditor, Procurement Manager, etc.)
     scoped_org = getattr(user, "effective_organization", None)
     if scoped_org:

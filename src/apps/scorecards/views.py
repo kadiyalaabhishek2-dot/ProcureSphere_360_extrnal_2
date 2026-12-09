@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from apps.core.validators import parse_uuid_or_404
 from apps.vendors.models import Vendor
 from apps.vendors.selectors import scope_vendors_queryset
 
@@ -79,10 +80,11 @@ def scorecard_vendor_detail_view(request, vendor_id):
     if not can_view_scorecards(request.user):
         raise PermissionDenied("Supplier scorecards are restricted to internal procurement roles.")
 
-    vendor = get_object_or_404(scope_vendors_queryset(Vendor.objects.all(), request.user), pk=vendor_id)
-    cards = (
-        vendor.scorecards.select_related("evaluated_by").order_by("-created_at").all()
+    vendor_uuid = parse_uuid_or_404(vendor_id, label="Vendor")
+    vendor = get_object_or_404(
+        scope_vendors_queryset(Vendor.objects.all(), request.user), pk=vendor_uuid
     )
+    cards = vendor.scorecards.select_related("evaluated_by").order_by("-created_at").all()
     latest = cards.first()
     sla_snapshot = (
         latest.sla_metrics.select_related("contract").all()

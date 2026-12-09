@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from apps.accounts.models import Role, User
+from apps.organization.selectors import resolve_user_scope_organization
 from apps.requisitions.models import PurchaseRequisition
 
 from .models import ApprovalAction, ApprovalDelegate
@@ -115,7 +117,11 @@ def _get_approval_querysets(user, role_code):
                     q & (Q(status__in=history_statuses) | Q(id__in=user_approved_pr_ids))
                 ).distinct()
             elif user_org:
-                q = Q(department__organization=user_org) | Q(cost_center__manager=user)
+                q = (
+                    Q(department__organization=user_org)
+                    | Q(cost_center__department__organization=user_org)
+                    | Q(cost_center__manager=user)
+                )
                 pending_qs = (
                     PurchaseRequisition.objects.filter(q, status__in=pending_statuses)
                     .exclude(id__in=user_approved_pr_ids)
@@ -125,17 +131,35 @@ def _get_approval_querysets(user, role_code):
                     q & (Q(status__in=history_statuses) | Q(id__in=user_approved_pr_ids))
                 ).distinct()
             else:
-                pending_qs = PurchaseRequisition.objects.filter(
-                    status__in=pending_statuses
-                ).exclude(id__in=user_approved_pr_ids)
+                pending_qs = PurchaseRequisition.objects.none()
+                history_qs = PurchaseRequisition.objects.none()
+        else:
+            scoped_org = resolve_user_scope_organization(user)
+            if getattr(user, "is_superuser", False) or (
+                role_code in [Role.SUPER_ADMIN, "SUPER_ADMIN"]
+                and not getattr(user, "organization_id", None)
+            ):
+                pending_qs = PurchaseRequisition.objects.filter(status__in=pending_statuses)
                 history_qs = PurchaseRequisition.objects.filter(
                     Q(status__in=history_statuses) | Q(id__in=user_approved_pr_ids)
+                ).distinct()
+            elif scoped_org:
+                org_q = (
+                    Q(department__organization=scoped_org)
+                    | Q(cost_center__department__organization=scoped_org)
+                    | Q(requester__organization=scoped_org)
                 )
-        else:
-            pending_qs = PurchaseRequisition.objects.filter(status__in=pending_statuses)
-            history_qs = PurchaseRequisition.objects.filter(
-                Q(status__in=history_statuses) | Q(id__in=user_approved_pr_ids)
-            ).distinct()
+                pending_qs = (
+                    PurchaseRequisition.objects.filter(org_q, status__in=pending_statuses)
+                    .exclude(id__in=user_approved_pr_ids)
+                    .distinct()
+                )
+                history_qs = PurchaseRequisition.objects.filter(
+                    org_q & (Q(status__in=history_statuses) | Q(id__in=user_approved_pr_ids))
+                ).distinct()
+            else:
+                pending_qs = PurchaseRequisition.objects.none()
+                history_qs = PurchaseRequisition.objects.none()
 
     return (
         pending_qs.select_related(
@@ -187,6 +211,7 @@ def _handle_approval_post(request, role_code):
         Role.LEGAL_MGR,
         Role.STORES_RECEIVER,
         Role.REQUESTER,
+        Role.PROC_EXEC,
     ]:
         messages.error(
             request,
@@ -199,7 +224,19 @@ def _handle_approval_post(request, role_code):
     comments = request.POST.get("comments", "").strip()
 
     try:
-        pr = PurchaseRequisition.objects.get(id=pr_id)
+        pr_qs = PurchaseRequisition.objects.select_related(
+            "department__organization",
+            "cost_center__department__organization",
+            "requester__organization",
+        )
+        scoped_org = resolve_user_scope_organization(request.user)
+        if scoped_org:
+            pr_qs = pr_qs.filter(
+                Q(department__organization=scoped_org)
+                | Q(cost_center__department__organization=scoped_org)
+                | Q(requester__organization=scoped_org)
+            )
+        pr = pr_qs.get(id=pr_id)
         if action in ["REJECT", "REJECTED"] and not comments:
             comments = "Rejected by Department Approver."
         process_approval_action_service(
@@ -221,22 +258,35 @@ def _handle_approval_post(request, role_code):
 @login_required(login_url="/login/")
 def approvals_inbox_view(request):
     """
-    Unified Approvals Inbox for Department Approvers, Procurement Managers, and Finance.
+    Unified Approvals Inbox for Department Approvers, Procurement Managers, Finance,
+    Legal (contract review queue), and Requesters (read-only own PR status tracking).
     """
     user = request.user
     role_code = getattr(user, "role_code", None) or (
-        user.role.code if hasattr(user, "role") and user.role else Role.SUPER_ADMIN
+        user.role.code if hasattr(user, "role") and user.role else None
     )
     if not user.is_superuser and role_code in [Role.PROC_MGR, "PROC_MGR"]:
         return redirect("manager_approvals")
     if not user.is_superuser and (
         getattr(user, "is_vendor", False) or role_code in [Role.VENDOR_USER, "VENDOR_USER"]
     ):
-        from django.core.exceptions import PermissionDenied
-
         raise PermissionDenied(
             "External vendors are not authorized to view the internal approval inbox."
         )
+    allowed_inbox_roles = {
+        Role.SUPER_ADMIN,
+        Role.DEPT_APPROVER,
+        Role.FINANCE_AP,
+        Role.LEGAL_MGR,
+        Role.REQUESTER,
+        "SUPER_ADMIN",
+        "DEPT_APPROVER",
+        "FINANCE_AP",
+        "LEGAL_MGR",
+        "REQUESTER",
+    }
+    if not user.is_superuser and role_code not in allowed_inbox_roles:
+        raise PermissionDenied("Your role does not have access to the operational approvals inbox.")
 
     if request.method == "POST":
         res = _handle_approval_post(request, role_code)
@@ -664,8 +714,20 @@ def delegation_view(request):
     """
     user = request.user
     role_code = getattr(user, "role_code", None) or (
-        user.role.code if hasattr(user, "role") and user.role else ""
+        user.role.code if hasattr(user, "role") and user.role else None
     )
+    allowed_delegation_roles = {
+        Role.SUPER_ADMIN,
+        Role.DEPT_APPROVER,
+        Role.PROC_MGR,
+        Role.FINANCE_AP,
+        "SUPER_ADMIN",
+        "DEPT_APPROVER",
+        "PROC_MGR",
+        "FINANCE_AP",
+    }
+    if not getattr(user, "is_superuser", False) and role_code not in allowed_delegation_roles:
+        raise PermissionDenied("Your role is not authorized to configure approval delegation.")
 
     if request.method == "POST":
         delegate_id = request.POST.get("delegate_id")
@@ -674,7 +736,16 @@ def delegation_view(request):
         reason = request.POST.get("reason", "").strip()
 
         try:
-            delegate_user = User.objects.get(pk=delegate_id)
+            delegate_qs = User.objects.filter(
+                role__code__in=[Role.DEPT_APPROVER, Role.PROC_MGR, Role.FINANCE_AP],
+                is_active=True,
+            )
+            scoped_org = resolve_user_scope_organization(user)
+            if scoped_org:
+                delegate_qs = delegate_qs.filter(
+                    Q(organization=scoped_org) | Q(department__organization=scoped_org)
+                )
+            delegate_user = delegate_qs.get(pk=delegate_id)
             set_approval_delegate_service(
                 approver=user,
                 delegate=delegate_user,
@@ -694,10 +765,20 @@ def delegation_view(request):
     ).order_by("-start_date")
 
     eligible_delegates = (
-        User.objects.filter(role__code__in=[Role.DEPT_APPROVER, Role.PROC_MGR, Role.PROC_EXEC])
+        User.objects.filter(
+            role__code__in=[Role.DEPT_APPROVER, Role.PROC_MGR, Role.FINANCE_AP],
+            is_active=True,
+        )
         .exclude(pk=user.pk)
         .select_related("role")
     )
+    scoped_org = resolve_user_scope_organization(user)
+    if scoped_org:
+        eligible_delegates = eligible_delegates.filter(
+            Q(organization=scoped_org) | Q(department__organization=scoped_org)
+        ).distinct()
+    elif not getattr(user, "is_superuser", False):
+        eligible_delegates = User.objects.none()
 
     base_layout = _get_base_layout(user, role_code)
     return render(

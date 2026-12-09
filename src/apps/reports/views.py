@@ -22,6 +22,76 @@ from apps.reports.services import (
 PROC_REPORT_ROLES = {"PROC_EXEC", "PROCUREMENT_EXECUTIVE", "PROC_MGR", "SUPER_ADMIN"}
 
 AUDIT_REPORT_ROLES = {"AUDITOR", "COMPLIANCE_AUDITOR", "AUDIT", "SUPER_ADMIN", "ADMIN"}
+
+_OPERATIONAL_REPORT_TYPES = frozenset(
+    {
+        "spend_analytics",
+        "pr_aging",
+        "sourcing_cycle",
+        "sourcing_cycle_time",
+        "po_status",
+        "receipt_rejection",
+        "invoice_exception_aging",
+        "contract_expiry",
+        "contract_obligation",
+        "obligation",
+        "supplier_scorecard",
+        "supplier_performance",
+    }
+)
+_ALL_REPORT_TYPES = _OPERATIONAL_REPORT_TYPES | {"audit_log"}
+_LEGAL_REPORT_TYPES = frozenset(
+    {
+        "contract_expiry",
+        "contract_obligation",
+        "obligation",
+        "po_status",
+        "sourcing_cycle",
+        "sourcing_cycle_time",
+    }
+)
+_STORES_REPORT_TYPES = frozenset({"receipt_rejection", "po_status"})
+
+_ROLE_REPORT_HUB_ALLOWLIST = {
+    "SUPER_ADMIN": _ALL_REPORT_TYPES,
+    "ADMIN": _ALL_REPORT_TYPES,
+    "AUDITOR": _ALL_REPORT_TYPES,
+    "COMPLIANCE_AUDITOR": _ALL_REPORT_TYPES,
+    "AUDIT": _ALL_REPORT_TYPES,
+    "PROC_MGR": _OPERATIONAL_REPORT_TYPES,
+    "PROCUREMENT_MANAGER": _OPERATIONAL_REPORT_TYPES,
+    "MANAGER": _OPERATIONAL_REPORT_TYPES,
+    "PROC_EXEC": _OPERATIONAL_REPORT_TYPES,
+    "PROCUREMENT_EXECUTIVE": _OPERATIONAL_REPORT_TYPES,
+    "FINANCE_AP": _OPERATIONAL_REPORT_TYPES,
+    "FINANCE": _OPERATIONAL_REPORT_TYPES,
+    "LEGAL_MGR": _LEGAL_REPORT_TYPES,
+    "LEGAL_MANAGER": _LEGAL_REPORT_TYPES,
+    "LEGAL": _LEGAL_REPORT_TYPES,
+    "STORES_RECEIVER": _STORES_REPORT_TYPES,
+    "STORES": _STORES_REPORT_TYPES,
+}
+
+
+def _require_reports_hub_access(request) -> tuple[str, frozenset[str]]:
+    """Enforce backend role allowlist on the Reports & Exports hub and return allowed report types."""
+    role_code = _get_role_code(request.user)
+    if getattr(request.user, "is_vendor", False) or role_code in (
+        Role.VENDOR_USER,
+        "VENDOR_USER",
+        "VENDOR",
+    ):
+        raise PermissionDenied(
+            "External vendor users are not authorized to access internal reports."
+        )
+    if getattr(request.user, "is_superuser", False):
+        return role_code or "SUPER_ADMIN", _ALL_REPORT_TYPES
+    allowed_types = _ROLE_REPORT_HUB_ALLOWLIST.get(role_code)
+    if allowed_types is None:
+        raise PermissionDenied("Your role does not have access to the enterprise reports hub.")
+    return role_code, allowed_types
+
+
 REPORT_PAGE_SIZE = 10
 REPORT_ALLOWED_PAGE_SIZES = (5, 10, 20, 50)
 
@@ -151,19 +221,7 @@ def _csv_response(filename, fieldnames, rows):
 @login_required(login_url="/login/")
 def dashboard_view(request):
 
-    user = request.user
-
-    role_code = getattr(user, "role_code", None) or (
-        user.role.code if hasattr(user, "role") and user.role else None
-    )
-
-    if getattr(user, "is_vendor", False) or role_code in [Role.VENDOR_USER, "VENDOR_USER"]:
-
-        from django.core.exceptions import PermissionDenied
-
-        raise PermissionDenied(
-            "External vendor users are not authorized to access internal reports."
-        )
+    role_code, allowed_report_types = _require_reports_hub_access(request)
 
     from datetime import timedelta
 
@@ -256,7 +314,7 @@ def dashboard_view(request):
         },
     ]
 
-    role_code = _get_role_code(request.user)
+    reports = [r for r in reports if r["id"] in allowed_report_types]
 
     if not (getattr(request.user, "is_superuser", False) or role_code in AUDIT_REPORT_ROLES):
         reports = [r for r in reports if r["id"] != "audit_log"]
@@ -291,11 +349,7 @@ reports_hub_view = dashboard_view
 @login_required(login_url="/login/")
 def generate_view(request):
 
-    role_code = _get_role_code(request.user)
-    if getattr(request.user, "is_vendor", False) or role_code == "VENDOR_USER":
-        raise PermissionDenied(
-            "External vendor users are not authorized to access internal reports."
-        )
+    role_code, allowed_report_types = _require_reports_hub_access(request)
 
     next_url = (
         request.POST.get("next")
@@ -331,6 +385,11 @@ def generate_view(request):
         ):
             raise PermissionDenied(
                 "Only Compliance Auditors and Super Admins can export Audit Trail reports."
+            )
+
+        if report_type not in allowed_report_types:
+            raise PermissionDenied(
+                f"Your role is not authorized to generate '{report_type}' reports."
             )
 
         job = ExportJob.objects.create(

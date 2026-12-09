@@ -104,9 +104,11 @@ def vendor_required(view_func):
                 "Vendor user account is not linked to an active Vendor company entity."
             )
 
-        # For superuser testing without vendor, retrieve or attach first active vendor if exists
+        # For superuser testing without vendor, retrieve or attach first org-scoped active vendor if exists
         if not vendor and is_admin:
-            vendor = Vendor.objects.first()
+            from apps.vendors.selectors import scope_vendors_queryset
+
+            vendor = scope_vendors_queryset(Vendor.objects.all(), request.user).first()
 
         request.vendor = vendor
         return view_func(request, *args, **kwargs)
