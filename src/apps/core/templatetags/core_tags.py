@@ -73,6 +73,15 @@ def safe_display(value):
     return sanitize_plain_display_text(value)
 
 
+@register.filter(name="status_label")
+def status_label(value):
+    """Format raw enum status codes (e.g. PARTIAL_RECEIPT) into human-readable labels."""
+    if not value:
+        return "—"
+    key = str(value).strip().upper()
+    return _STATUS_LABELS.get(key, str(value).replace("_", " ").title())
+
+
 @register.filter(name="format_audit_action")
 def format_audit_action(log_or_action, new_state=None):
     """

@@ -15,18 +15,18 @@
         <div class="glass-card p-4 shadow-sm">
             <h5 class="fw-bold mb-3"><i class="fa-solid fa-clock-rotate-left me-2"></i>Change history <span class="small text-muted fw-normal">(immutable audit log)</span></h5>
             <p class="small text-muted mb-2">Covers the vendor record and its documents, risk assessments, scorecards and contacts. Entries are append-only audit records — created, changed, approved, rejected, verified, held/suspended and reactivated states included.</p>
-            <div class="table-responsive"><table class="table table-sm small align-middle mb-0">
-                <thead><tr><th>Timestamp</th><th>Actor</th><th>Role</th><th>Action</th><th>Object</th><th>Previous state</th><th>Updated state</th></tr></thead>
+            <div class="table-responsive"><table class="table table-sm small align-middle mb-0 table-wide" style="min-width: 860px;">
+                <thead><tr><th class="text-nowrap">Timestamp</th><th style="min-width: 150px;">Actor</th><th class="text-nowrap">Role</th><th class="text-nowrap">Action</th><th class="text-nowrap">Object</th><th style="min-width: 170px;">Previous state</th><th style="min-width: 170px;">Updated state</th></tr></thead>
                 <tbody>
                 {% for log in history %}
                     <tr>
                         <td class="text-nowrap">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
-                        <td>{{ log.actor_email }}</td>
-                        <td>{{ log.actor.role.name|default:"—" }}</td>
-                        <td><span class="badge bg-light text-dark border">{{ log|format_audit_action }}</span></td>
-                        <td>{{ log.target_model }}</td>
-                        <td>{{ log.previous_state|format_audit_state:log }}</td>
-                        <td>{{ log|format_audit_updated_state }}</td>
+                        <td class="text-break">{{ log.actor_email }}</td>
+                        <td class="text-nowrap">{{ log.actor.role.name|default:"—" }}</td>
+                        <td class="text-nowrap"><span class="badge bg-light text-dark border">{{ log|format_audit_action }}</span></td>
+                        <td class="text-nowrap">{{ log.target_model }}</td>
+                        <td class="text-break">{{ log.previous_state|format_audit_state:log }}</td>
+                        <td class="text-break">{{ log|format_audit_updated_state }}</td>
                     </tr>
                 {% empty %}
                     <tr><td colspan="7" class="text-muted text-center py-3">No history recorded.</td></tr>

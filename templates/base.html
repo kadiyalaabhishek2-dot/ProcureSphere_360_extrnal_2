@@ -97,9 +97,10 @@
 
         .pagination .page-link:focus,
         .pagination .page-link:focus-visible {
-            outline: none !important;
-            border-color: #3B82F6 !important;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+            outline: 2px solid #1D4ED8 !important;
+            outline-offset: 2px !important;
+            border-color: #1D4ED8 !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25) !important;
         }
 
         /* Active Page State */
@@ -310,14 +311,14 @@
                 gap: 10px !important;
             }
         }
-        @media (max-width: 380px) {
+        @media (max-width: 400px) {
             .dashboard-brand-logo,
             img.dashboard-brand-logo,
             .global-brand-logo,
             .global-navbar-mobile-brand img {
                 height: 32px !important;
                 max-height: 32px !important;
-                max-width: 125px !important;
+                max-width: 120px !important;
             }
             .global-navbar-right-actions {
                 gap: 6px !important;
@@ -325,7 +326,8 @@
             .global-nav-action-btn,
             .sa-nav-action-btn,
             .global-profile-btn,
-            .sa-profile-btn {
+            .sa-profile-btn,
+            nav.navbar a[href*="notification"] {
                 width: 34px !important;
                 height: 34px !important;
                 min-width: 34px !important;
@@ -577,7 +579,7 @@
                 flex-shrink: 0 !important;
             }
 
-            /* Inner Sidebar Content stays strictly at 260px width */
+            /* Inner Sidebar Content stays strictly inside 260px sidebar (BUG-14) */
             aside.offcanvas-lg > *,
             aside.bg-dark > *,
             aside.enterprise-sidebar > *,
@@ -593,16 +595,23 @@
             .auditor-sidebar > *,
             .sa-sidebar-desktop > *,
             .proc-exec-sidebar > *,
-            .proc-exec-sidebar-desktop > *,
+            .proc-exec-sidebar-desktop > * {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                flex-shrink: 0 !important;
+                box-sizing: border-box !important;
+                overflow-x: hidden !important;
+                transition: opacity 0.2s ease !important;
+            }
             aside.offcanvas-lg nav,
             aside.bg-dark nav,
             aside[id$="Sidebar"] nav,
             .sidebar-nav-container,
             .sa-nav-scroll {
-                width: 260px !important;
-                min-width: 260px !important;
-                max-width: 260px !important;
-                flex-shrink: 0 !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
                 box-sizing: border-box !important;
                 overflow-x: hidden !important;
                 transition: opacity 0.2s ease !important;
@@ -1316,10 +1325,25 @@
         .vendor-profile-avatar-btn::after {
             display: none !important;
         }
-        .vendor-profile-avatar-btn:focus,
-        .vendor-profile-avatar-btn:active {
-            outline: none !important;
-            box-shadow: none !important;
+        .vendor-profile-avatar-btn:focus-visible,
+        .vendor-profile-avatar-btn:active:focus-visible {
+            outline: 2px solid #1D4ED8 !important;
+            outline-offset: 2px !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25) !important;
+        }
+        .sidebar-toggle-btn:focus-visible,
+        .global-nav-action-btn:focus-visible,
+        .sa-nav-action-btn:focus-visible,
+        .global-profile-btn:focus-visible,
+        .sa-profile-btn:focus-visible,
+        nav.navbar a:focus-visible,
+        nav.navbar button:focus-visible,
+        .btn:focus-visible,
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #1D4ED8 !important;
+            outline-offset: 2px !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28) !important;
         }
         .vendor-avatar-ring {
             width: 38px;

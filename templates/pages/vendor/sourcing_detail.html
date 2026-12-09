@@ -15,40 +15,40 @@
 
     <!-- Header & Action Ribbon -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
+        <div style="min-width: 0; flex: 1 1 240px;">
             <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                 <span class="badge bg-dark">{{ event.event_type }}</span>
                 <span class="badge {% if event.status == 'BID_WINDOW' %}bg-success{% elif event.status == 'PUBLISHED' %}bg-info text-dark{% elif event.status == 'AWARDED' %}bg-primary{% elif event.status == 'CANCELLED' %}bg-danger{% else %}bg-secondary{% endif %}">
                     {{ event.get_status_display }}
                 </span>
                 {% if event.requisition %}
-                <span class="badge bg-secondary bg-opacity-25 text-dark border">
+                <span class="badge bg-secondary bg-opacity-25 text-dark border text-wrap text-start lh-sm" style="max-width: 100%;">
                     <i class="fa-solid fa-file-invoice me-1"></i>PR: {{ event.requisition.pr_number }} &bull; {{ event.requisition.title }}{% if event.requisition.department %} ({{ event.requisition.department.name }}){% endif %}
                 </span>
                 {% endif %}
                 {% if event.is_sealed %}
-                <span class="badge bg-secondary bg-opacity-25 text-dark border">
+                <span class="badge bg-secondary bg-opacity-25 text-dark border text-wrap text-start lh-sm">
                     <i class="fa-solid fa-lock me-1"></i> Sealed Bidding Protocol
                 </span>
                 {% endif %}
             </div>
-            <h3 class="fw-bold text-dark mb-0">{{ event.title }}</h3>
+            <h3 class="fw-bold text-dark mb-0 text-break">{{ event.title }}</h3>
             <span class="font-monospace text-muted small">{{ event.event_number }}</span>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
             {% if is_open %}
                 {% if existing_bid %}
-                <a href="{% url 'vendor_bid_detail' bid_id=existing_bid.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
+                <a href="{% url 'vendor_bid_detail' bid_id=existing_bid.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm text-wrap">
                     <i class="fa-solid fa-file-lines me-1"></i> Manage My Bid ({{ existing_bid.bid_number }})
                 </a>
                 {% else %}
-                <a href="{% url 'vendor_bid_create' event_id=event.id %}" class="btn btn-primary btn-sm rounded-pill px-4 shadow-sm">
+                <a href="{% url 'vendor_bid_create' event_id=event.id %}" class="btn btn-primary btn-sm rounded-pill px-4 shadow-sm text-wrap">
                     <i class="fa-solid fa-paper-plane me-1"></i> Prepare & Submit Bid
                 </a>
                 {% endif %}
             {% elif is_future_start or event.status == 'PUBLISHED' %}
-            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" disabled>
+            <button class="btn btn-outline-primary btn-sm rounded-pill px-3 text-wrap" disabled>
                 <i class="fa-solid fa-clock me-1"></i> Bid Window Opens {{ event.bid_start_date|date:"M d, Y H:i" }}
             </button>
             {% elif event.status == 'CANCELLED' %}

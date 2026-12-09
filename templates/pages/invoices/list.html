@@ -18,21 +18,21 @@
 <div class="container-fluid px-0">
     <!-- Header Banner -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <h3 class="fw-bold text-dark mb-0">Supplier Invoices</h3>
+        <div style="min-width: 0; flex: 1 1 240px;">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h3 class="fw-bold text-dark mb-0 text-break">Supplier Invoices</h3>
                 <span class="badge bg-primary rounded-pill">{{ items|length }} Record{{ items|length|pluralize }}</span>
                 {% if is_proc %}
-                <span class="badge bg-secondary rounded-pill"><i class="fa-solid fa-lock me-1"></i> Read-Only View</span>
+                <span class="badge bg-secondary rounded-pill text-wrap text-start lh-sm"><i class="fa-solid fa-lock me-1"></i> Read-Only View</span>
                 {% elif is_finance %}
-                <span class="badge bg-success rounded-pill"><i class="fa-solid fa-shield-halved me-1"></i> Finance &amp; AP Desk</span>
+                <span class="badge bg-success rounded-pill text-wrap text-start lh-sm"><i class="fa-solid fa-shield-halved me-1"></i> Finance &amp; AP Desk</span>
                 {% endif %}
             </div>
             <p class="text-muted mb-0 small">
                 3-Way matching validation against Purchase Orders and Stores Goods Receipt Notes (GRN).
             </p>
         </div>
-        <div class="d-flex gap-2 align-items-center">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
             {% if is_finance %}
             <a href="{% url 'create_invoice' %}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
                 <i class="fa-solid fa-plus me-1"></i> Submit Invoice
@@ -61,32 +61,32 @@
     <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 responsive-table">
+                <table class="table table-hover align-middle mb-0 responsive-table table-wide" style="min-width: 880px;">
                     <thead class="table-light small text-uppercase text-secondary">
                         <tr>
-                            <th scope="col" class="ps-4 py-3" data-label="Invoice Number">Invoice Number</th>
-                            <th scope="col" class="py-3" data-label="Vendor / Supplier">Vendor / Supplier</th>
-                            <th scope="col" class="py-3" data-label="PO Reference">PO Reference</th>
-                            <th scope="col" class="py-3 text-end" data-label="Total Amount">Total Amount</th>
-                            <th scope="col" class="py-3" data-label="Invoice Date">Invoice Date</th>
-                            <th scope="col" class="py-3" data-label="Due Date">Due Date</th>
-                            <th scope="col" class="py-3 text-center" data-label="Status">Status</th>
-                            <th scope="col" class="pe-4 text-end py-3" data-label="Action">Action</th>
+                            <th scope="col" class="ps-4 py-3 text-nowrap" data-label="Invoice Number">Invoice Number</th>
+                            <th scope="col" class="py-3" style="min-width: 190px;" data-label="Vendor / Supplier">Vendor / Supplier</th>
+                            <th scope="col" class="py-3 text-nowrap" data-label="PO Reference">PO Reference</th>
+                            <th scope="col" class="py-3 text-end text-nowrap" data-label="Total Amount">Total Amount</th>
+                            <th scope="col" class="py-3 text-nowrap" data-label="Invoice Date">Invoice Date</th>
+                            <th scope="col" class="py-3 text-nowrap" data-label="Due Date">Due Date</th>
+                            <th scope="col" class="py-3 text-center text-nowrap" data-label="Status">Status</th>
+                            <th scope="col" class="pe-4 text-end py-3 text-nowrap" data-label="Action">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for inv in items %}
                         <tr>
-                            <td class="ps-4 py-3 font-monospace fw-bold">
+                            <td class="ps-4 py-3 font-monospace fw-bold text-nowrap">
                                 <a href="{% url 'invoice_detail' inv.id %}" class="text-primary text-decoration-none">
                                     {{ inv.invoice_number }}
                                 </a>
                             </td>
-                            <td class="py-3">
-                                <div class="fw-semibold text-dark">{{ inv.vendor.legal_name }}</div>
+                            <td class="py-3" style="min-width: 190px;">
+                                <div class="fw-semibold text-dark text-break">{{ inv.vendor.legal_name }}</div>
                                 <small class="text-muted">{{ inv.vendor.vendor_number|default:"" }}</small>
                             </td>
-                            <td class="py-3">
+                            <td class="py-3 text-nowrap">
                                 {% if inv.po %}
                                 <a href="{% url 'order_detail' inv.po.id %}" class="font-monospace text-decoration-none text-secondary fw-semibold">
                                     {{ inv.po.po_number }}
@@ -95,16 +95,16 @@
                                 <span class="text-muted small">None</span>
                                 {% endif %}
                             </td>
-                            <td class="py-3 text-end fw-bold text-dark font-monospace" data-label="Total Amount">
+                            <td class="py-3 text-end fw-bold text-dark font-monospace text-nowrap" data-label="Total Amount">
                                 ₹{{ inv.total_amount|floatformat:2 }}
                             </td>
-                            <td class="py-3 small text-muted" data-label="Invoice Date">
+                            <td class="py-3 small text-muted text-nowrap" data-label="Invoice Date">
                                 {{ inv.invoice_date|date:"M d, Y" }}
                             </td>
-                            <td class="py-3 small text-muted" data-label="Due Date">
+                            <td class="py-3 small text-muted text-nowrap" data-label="Due Date">
                                 {{ inv.due_date|date:"M d, Y" }}
                             </td>
-                            <td class="py-3 text-center">
+                            <td class="py-3 text-center text-nowrap">
                                 {% if inv.status == 'PAID' %}
                                 <span class="badge bg-success py-2 px-3 rounded-pill">
                                     <i class="fa-solid fa-check-circle me-1"></i> PAID

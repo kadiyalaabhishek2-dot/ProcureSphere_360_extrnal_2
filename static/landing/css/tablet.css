@@ -91,9 +91,13 @@
   }
 
   .overlay-menu-content {
-    padding-top: 130px !important;
-    padding-bottom: 70px !important;
-    gap: 30px !important;
+    position: relative !important;
+    inset: auto !important;
+    justify-content: flex-start !important;
+    min-height: 100% !important;
+    padding-top: 100px !important;
+    padding-bottom: 56px !important;
+    gap: 20px !important;
     max-width: 720px !important;
     margin: 0 auto !important;
   }
@@ -1243,5 +1247,14 @@
 
   .extra-faq-card p {
     font-size: 16.5px !important;
+  }
+
+  /* Tablet readability floor for badges & card cues (BUG-20) */
+  .sobha-menu-text,
+  .hero-stat > span,
+  .u-card-base-label,
+  .u-card-tap-cue,
+  .u-card.force-open .bottom .content .u-card-close-cue {
+    font-size: 12px !important;
   }
 }

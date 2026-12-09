@@ -50,3 +50,9 @@ class SafeRedisCache(RedisCache):
 
     def decr(self, key, delta=1, version=None):
         return self._safe_call(super().decr, key, delta=delta, version=version)
+
+    def has_key(self, key, version=None):
+        return bool(self._safe_call(super().has_key, key, version=version, default=False))
+
+    def clear(self):
+        return self._safe_call(super().clear, default=False)

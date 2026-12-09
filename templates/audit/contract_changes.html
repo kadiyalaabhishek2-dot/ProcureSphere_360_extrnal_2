@@ -98,10 +98,10 @@
             <tbody>
                 {% for c in contracts %}
                     <tr>
-                        <td class="ps-4"><code>{{ c.contract_number|default:"CON-2026" }}</code></td>
-                        <td>
-                            <strong class="text-dark">{{ c.title|default:"Master Agreement" }}</strong>
-                            <div class="text-muted small">{{ c.vendor_name|default:"Vendor" }}</div>
+                        <td class="ps-4 text-nowrap"><code>{{ c.contract_number|default:"CON-2026" }}</code></td>
+                        <td style="min-width: 170px;">
+                            <strong class="text-dark text-break">{{ c.title|default:"Master Agreement" }}</strong>
+                            <div class="text-muted small text-break">{{ c.vendor_name|default:"Vendor" }}</div>
                         </td>
                         <td>
                             <span class="badge {% if c.status == 'ACTIVE' %}bg-success-subtle text-success border border-success-subtle{% elif c.status == 'EXPIRED' %}bg-danger text-white{% else %}bg-light text-dark border{% endif %}">

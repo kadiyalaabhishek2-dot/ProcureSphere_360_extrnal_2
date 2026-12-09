@@ -13,24 +13,24 @@
     </nav>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <h3 class="fw-bold text-dark mb-0 font-monospace">{{ invoice.invoice_number }}</h3>
+        <div style="min-width: 0; flex: 1 1 240px;">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h3 class="fw-bold text-dark mb-0 font-monospace text-break">{{ invoice.invoice_number }}</h3>
                 {% if invoice.status == 'PAID' %}
-                    <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-3 py-1">Disbursed (PAID)</span>
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-3 py-1 text-wrap text-start lh-sm">Disbursed (PAID)</span>
                 {% elif invoice.status == 'READY_FOR_PAYMENT' %}
-                    <span class="badge bg-info bg-opacity-25 text-info border border-info rounded-pill px-3 py-1">Approved &bull; Ready for Payment</span>
+                    <span class="badge bg-info bg-opacity-25 text-info border border-info rounded-pill px-3 py-1 text-wrap text-start lh-sm">Approved &bull; Ready for Payment</span>
                 {% elif invoice.status == 'EXCEPTION' %}
-                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger rounded-pill px-3 py-1">Match Exception / Action Needed</span>
+                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger rounded-pill px-3 py-1 text-wrap text-start lh-sm">Match Exception / Action Needed</span>
                 {% elif invoice.status == 'REJECTED' %}
-                    <span class="badge bg-dark bg-opacity-25 text-dark border border-dark rounded-pill px-3 py-1">Rejected by Finance</span>
+                    <span class="badge bg-dark bg-opacity-25 text-dark border border-dark rounded-pill px-3 py-1 text-wrap text-start lh-sm">Rejected by Finance</span>
                 {% else %}
-                    <span class="badge bg-warning bg-opacity-25 text-dark border border-warning rounded-pill px-3 py-1">{{ invoice.get_status_display }}</span>
+                    <span class="badge bg-warning bg-opacity-25 text-dark border border-warning rounded-pill px-3 py-1 text-wrap text-start lh-sm">{{ invoice.get_status_display }}</span>
                 {% endif %}
             </div>
-            <p class="text-muted mb-0 small">Linked PO: <a href="/vendor/purchase-orders/{{ invoice.po.id }}/" class="text-primary fw-semibold">{{ invoice.po.po_number }}</a> &bull; Submitted on {{ invoice.created_at|date:"M d, Y H:i" }}</p>
+            <p class="text-muted mb-0 small text-break">Linked PO: <a href="/vendor/purchase-orders/{{ invoice.po.id }}/" class="text-primary fw-semibold">{{ invoice.po.po_number }}</a> &bull; Submitted on {{ invoice.created_at|date:"M d, Y H:i" }}</p>
         </div>
-        <div>
+        <div class="flex-shrink-0">
             <a href="{% url 'vendor_invoices' %}" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">
                 <i class="fa-solid fa-arrow-left me-1"></i> Back to Invoices
             </a>
