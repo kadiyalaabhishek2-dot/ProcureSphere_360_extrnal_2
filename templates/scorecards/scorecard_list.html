@@ -53,41 +53,43 @@
 
 <div class="glass-card shadow-sm overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 table-wide" style="min-width: 1020px;">
             <thead class="table-light">
                 <tr class="small text-uppercase text-muted">
-                    <th class="ps-3">Supplier</th>
-                    <th>Period</th>
-                    <th>Delivery</th>
-                    <th>Quality</th>
-                    <th>Price</th>
-                    <th>Responsiveness</th>
-                    <th>Compliance</th>
-                    <th>SLA</th>
-                    <th>Composite</th>
-                    <th class="text-end pe-3">Action</th>
+                    <th class="ps-3" style="min-width: 180px;">Supplier</th>
+                    <th class="text-nowrap">Period</th>
+                    <th class="text-nowrap">Delivery</th>
+                    <th class="text-nowrap">Quality</th>
+                    <th class="text-nowrap">Price</th>
+                    <th class="text-nowrap">Responsiveness</th>
+                    <th class="text-nowrap">Compliance</th>
+                    <th class="text-nowrap">SLA</th>
+                    <th class="text-nowrap">Composite</th>
+                    <th class="text-end pe-3 text-nowrap">Action</th>
                 </tr>
             </thead>
             <tbody>
                 {% for card in scorecards %}
                 <tr>
-                    <td class="ps-3">
-                        <div class="fw-semibold">{{ card.vendor.legal_name }}</div>
+                    <td class="ps-3" style="min-width: 180px;">
+                        <div class="fw-semibold text-break">{{ card.vendor.legal_name }}</div>
                         <code class="small">{{ card.vendor.vendor_number }}</code>
                     </td>
-                    <td class="small">{{ card.evaluation_period }}<div class="text-muted">{{ card.created_at|date:"Y-m-d" }}</div></td>
+                    <td class="small text-nowrap">{{ card.evaluation_period }}<div class="text-muted">{{ card.created_at|date:"Y-m-d" }}</div></td>
                     {% for label, score in card.indicator_rows %}
-                        <td class="small">{% if score is None %}<span class="text-muted">No data</span>{% else %}{{ score|floatformat:1 }}{% endif %}</td>
+                        <td class="small text-nowrap">{% if score is None %}<span class="text-muted">No data</span>{% else %}{{ score|floatformat:1 }}{% endif %}</td>
                     {% endfor %}
-                    <td>
+                    <td class="text-nowrap">
                         {% if card.composite_score is None %}<span class="text-muted small">No data</span>
                         {% elif card.composite_score >= 85 %}<span class="badge bg-success">{{ card.composite_score|floatformat:1 }}</span>
                         {% elif card.composite_score >= 70 %}<span class="badge bg-warning text-dark">{{ card.composite_score|floatformat:1 }}</span>
                         {% else %}<span class="badge bg-danger">{{ card.composite_score|floatformat:1 }}</span>{% endif %}
                     </td>
-                    <td class="text-end pe-3">
-                        <a href="{% url 'scorecard_vendor_detail' card.vendor.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
-                        <a href="{% url 'vendor_detail_performance' card.vendor.id %}" class="btn btn-outline-success btn-sm rounded-pill px-3">Governance <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    <td class="text-end pe-3 text-nowrap">
+                        <div class="d-inline-flex gap-1 align-items-center">
+                            <a href="{% url 'scorecard_vendor_detail' card.vendor.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                            <a href="{% url 'vendor_detail_performance' card.vendor.id %}" class="btn btn-outline-success btn-sm rounded-pill px-3">Governance <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        </div>
                     </td>
                 </tr>
                 {% empty %}

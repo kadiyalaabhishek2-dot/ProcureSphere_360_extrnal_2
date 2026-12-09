@@ -56,7 +56,7 @@
 
 <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4" style="border: 1px solid #DEE2E6 !important; background-color: #FFFFFF;">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-layer-group text-primary me-2"></i>Executive workspace <span class="text-muted fw-normal">&#8212; live, no mock data</span></h2>
+        <h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-layer-group text-primary me-2"></i>Executive workspace</h2>
     </div>
 
     <div class="overflow-auto pb-1 mb-3" style="-webkit-overflow-scrolling:touch;">
@@ -87,7 +87,7 @@
 
     <div class="tab-content">
         <div class="tab-pane fade show active" id="pillar-vendors" role="tabpanel">
-            <p class="small text-muted mb-2">Vendors in <code>SUBMITTED</code> / <code>KYC_REVIEW</code>. Review KYC documents, approve to <code>ACTIVE</code>.</p>
+            <p class="small text-muted mb-2">Review submitted vendor registrations and KYC documents, then approve qualified suppliers to make them active for sourcing.</p>
             <div hx-get="{% url 'vendors_qualification_tab' %}" hx-trigger="load, vendor-updated from:body" hx-swap="innerHTML">
                 <div class="text-center py-3 text-muted small"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading qualification queue&hellip;</div>
             </div>
@@ -95,7 +95,7 @@
         </div>
 
         <div class="tab-pane fade" id="pillar-sourcing" role="tabpanel">
-            <p class="small text-muted mb-2">Approved PR intake &rarr; create <code>SourcingEvent</code> &rarr; invite ACTIVE vendors. Full register: <a href="{% url 'sourcing_list' %}">RFQ / RFP</a>.</p>
+            <p class="small text-muted mb-2">Convert approved purchase requisitions into RFQ/RFP sourcing events and invite qualified active vendors. Full register: <a href="{% url 'sourcing_list' %}">RFQ / RFP</a>.</p>
             <h3 class="h6 fw-bold">Approved requisitions ready for sourcing</h3>
             <div hx-get="{% url 'sourcing_ready_prs_tab' %}" hx-trigger="load, sourcing-updated from:body" hx-swap="innerHTML" class="mb-3">
                 <div class="text-center py-3 text-muted small"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading ready PRs&hellip;</div>
@@ -107,7 +107,7 @@
         </div>
 
         <div class="tab-pane fade" id="pillar-eval" role="tabpanel">
-            <p class="small text-muted mb-2">Closed events: <code>BidEvaluation</code> scores, <code>AwardDecision</code>. Full workspace: <a href="{% url 'evaluation_dashboard' %}">Evaluation &amp; Award</a>.</p>
+            <p class="small text-muted mb-2">Compare closed event bids, review technical and commercial evaluations, and record award decisions. Full workspace: <a href="{% url 'evaluation_dashboard' %}">Evaluation &amp; Award</a>.</p>
             {% for e in action_queue %}
                 {% if e.status == 'TECHNICAL_REVIEW' or e.status == 'COMMERCIAL_REVIEW' or e.status == 'AWARD_APPROVAL' %}
                 <div class="border rounded p-2 mb-2 small d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
@@ -122,7 +122,7 @@
         </div>
 
         <div class="tab-pane fade" id="pillar-po" role="tabpanel">
-            <p class="small text-muted mb-2">Approved awards &rarr; <code>generate_purchase_order_service()</code> &rarr; vendor acknowledgement &rarr; amendments with immutable snapshots.</p>
+            <p class="small text-muted mb-2">Issue purchase orders from approved awards, track vendor acknowledgements, and manage order amendments with version history.</p>
             <div hx-get="{% url 'orders_awards_pending_tab' %}" hx-trigger="load, po-generated from:body" hx-swap="innerHTML">
                 <div class="text-center py-3 text-muted small"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading awards pending PO&hellip;</div>
             </div>
@@ -245,7 +245,7 @@
                         <tr>
                             <td><a href="{% url 'vendor_detail' v.id %}">{{ v.legal_name }}</a></td>
                             <td>{% include 'partials/vendor_status_badge.html' with status=v.status label=v.get_status_display %}</td>
-                            <td class="d-none d-sm-table-cell">{{ v.latest_risk_level|default:"&#8212;" }}</td>
+                            <td class="d-none d-sm-table-cell">{% if v.latest_risk_level %}{{ v.latest_risk_level|title }}{% else %}&#8212;{% endif %}</td>
                             <td class="d-none d-sm-table-cell">{% if v.latest_composite_score is None %}&#8212;{% else %}{{ v.latest_composite_score|floatformat:1 }}{% endif %}</td>
                         </tr>
                     {% empty %}<tr><td colspan="4" class="text-muted text-center py-3">No vendors flagged.</td></tr>{% endfor %}

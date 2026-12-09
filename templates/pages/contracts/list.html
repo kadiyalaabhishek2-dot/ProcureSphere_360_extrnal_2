@@ -149,9 +149,9 @@
                         </a>
                         <div class="text-muted small">Ver {{ item.version }}</div>
                     </td>
-                    <td>
+                    <td style="min-width: 180px;">
                         <div class="fw-bold text-dark text-break">{{ item.title }}</div>
-                        <div class="text-muted small"><i class="fa-solid fa-building me-1"></i>{{ item.vendor.legal_name }}</div>
+                        <div class="text-muted small text-break"><i class="fa-solid fa-building me-1"></i>{{ item.vendor.legal_name }}</div>
                     </td>
                     <td class="fw-bold text-success font-monospace">₹{{ item.contract_value|floatformat:2|intcomma }}</td>
                     <td class="small text-muted">
@@ -175,7 +175,7 @@
                             <span class="badge bg-secondary text-white rounded-pill px-3 py-1">{{ item.status }}</span>
                         {% endif %}
                     </td>
-                    <td class="small text-muted">{{ item.contract_owner.email }}</td>
+                    <td class="small text-muted text-break">{{ item.contract_owner.email }}</td>
                     <td class="text-end pe-4">
                         <a href="{% url 'contract_detail' contract_id=item.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
                             <i class="fa-solid fa-eye me-1"></i> View Workspace

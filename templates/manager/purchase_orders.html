@@ -14,9 +14,9 @@
 
     <!-- Page Header Area -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle fw-bold px-3 py-1 rounded-pill shadow-xs" style="font-size: 0.75rem; letter-spacing: 0.04em;">
+        <div style="min-width: 0; flex: 1 1 auto;">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle fw-bold px-3 py-1 rounded-pill shadow-xs text-wrap text-start lh-sm" style="font-size: 0.75rem; letter-spacing: 0.04em;">
                     <i class="fa-solid fa-cart-shopping me-1 text-success"></i> ORDER EXECUTION &amp; COMMITMENTS
                 </span>
                 <span class="text-muted small">Purchase order fulfillment, version amendments &amp; budget commitments</span>
@@ -24,7 +24,7 @@
             <h1 class="h3 fw-bold text-dark mb-1 font-heading">Purchase Orders &amp; Spend Commitments</h1>
             <p class="text-muted small mb-0">Track issued purchase orders, vendor acknowledgments, partial goods receipt, change orders, and financial ledger status.</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <a href="/manager/" class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-2xs">
                 <i class="fa-solid fa-arrow-left me-1"></i>Back to Dashboard
             </a>
@@ -43,7 +43,7 @@
             <div class="card border-0 shadow-sm rounded-3 bg-white p-3 h-100 border-start border-4 border-emerald">
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <span class="text-muted small text-uppercase fw-bold" style="font-size: 0.7rem;">Active Commitments</span>
-                    <span class="badge bg-success-subtle text-success rounded-circle p-2"><i class="fa-solid fa-dollar-sign"></i></span>
+                    <span class="badge bg-success-subtle text-success rounded-circle p-2"><i class="fa-solid fa-indian-rupee-sign"></i></span>
                 </div>
                 <h3 class="fw-bold text-dark mb-1 font-heading" id="kpiActiveCommitments">₹0.00</h3>
                 <div class="text-muted small" id="kpiTotalPOsCount">0 total orders</div>
@@ -174,7 +174,7 @@
                             <th>Cost Center / Dept</th>
                             <th>Order Status</th>
                             <th>Fulfillment</th>
-                            <th>Total Amount ($)</th>
+                            <th>Total Amount (₹)</th>
                             <th>Issued / Ack Date</th>
                             <th class="pe-4 text-end">Actions</th>
                         </tr>
@@ -728,8 +728,8 @@
                         </div>
                     </td>
                     <td>
-                        <div class="fw-bold text-dark">$${Number(po.total_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                        <div class="small text-muted" style="font-size: 0.7rem;">Tax: $${Number(po.tax_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+                        <div class="fw-bold text-dark">₹${Number(po.total_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                        <div class="small text-muted" style="font-size: 0.7rem;">Tax: ₹${Number(po.tax_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
                     </td>
                     <td>
                         <div class="small text-dark">${issuedDate}</div>
@@ -834,8 +834,8 @@
                     <td class="text-center">${line.quantity} ${line.unit_of_measure || 'EA'}</td>
                     <td class="text-center text-success fw-bold">${line.quantity_received || '0.00'}</td>
                     <td class="text-center text-muted">${line.remaining_quantity || '0.00'}</td>
-                    <td class="text-end">$${Number(line.unit_price || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="pe-3 text-end fw-bold text-dark">$${Number(line.line_total || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-end">₹${Number(line.unit_price || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="pe-3 text-end fw-bold text-dark">₹${Number(line.line_total || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                 </tr>
             `).join('');
         }
@@ -880,7 +880,7 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="small fw-semibold text-dark">Justification Reason:</span>
                             <span class="small fw-bold ${Number(amd.delta_amount || 0) > 0 ? 'text-success' : (Number(amd.delta_amount || 0) < 0 ? 'text-danger' : 'text-muted')}">
-                                Delta: ${Number(amd.delta_amount || 0) >= 0 ? '+' : ''}$${Number(amd.delta_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                                Delta: ${Number(amd.delta_amount || 0) >= 0 ? '+' : ''}₹${Number(amd.delta_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}
                             </span>
                         </div>
                         <div class="small text-muted mb-3">${amd.reason || 'No reason specified.'}</div>
@@ -896,7 +896,7 @@
                         ` : ''}
                         ${amd.previous_version_snapshot ? `
                             <div class="p-2 bg-slate-100 rounded border small font-monospace" style="font-size: 0.75rem;">
-                                <strong>Prior Version Snapshot:</strong> V${amd.previous_version_snapshot.version || '1'} | Subtotal: $${amd.previous_version_snapshot.subtotal || '0.00'} | Total: $${amd.previous_version_snapshot.total_amount || '0.00'}
+                                <strong>Prior Version Snapshot:</strong> V${amd.previous_version_snapshot.version || '1'} | Subtotal: ₹${amd.previous_version_snapshot.subtotal || '0.00'} | Total: ₹${amd.previous_version_snapshot.total_amount || '0.00'}
                             </div>
                         ` : ''}
                         ${amd.status === 'PENDING' ? `
@@ -927,7 +927,7 @@
                     <td>${inv.invoice_date || 'N/A'}</td>
                     <td>${inv.due_date || 'N/A'}</td>
                     <td><span class="badge bg-secondary rounded-pill">${inv.status_display || inv.status}</span></td>
-                    <td class="pe-3 text-end fw-bold text-dark">$${Number(inv.total_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="pe-3 text-end fw-bold text-dark">₹${Number(inv.total_amount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                 </tr>
             `).join('');
         }

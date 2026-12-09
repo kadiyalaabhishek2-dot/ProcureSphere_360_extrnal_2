@@ -103,8 +103,8 @@
             <tbody>
                 {% for v in vendors %}
                     <tr>
-                        <td class="ps-4"><code>{{ v.vendor_number }}</code></td>
-                        <td><strong class="text-dark">{{ v.legal_name }}</strong></td>
+                        <td class="ps-4 text-nowrap"><code>{{ v.vendor_number }}</code></td>
+                        <td style="min-width: 160px;"><strong class="text-dark text-break">{{ v.legal_name }}</strong></td>
                         <td>
                             <span class="badge {% if v.status == 'ACTIVE' %}bg-success-subtle text-success border border-success-subtle{% elif v.status == 'SUSPENDED' %}bg-danger text-white{% else %}bg-warning-subtle text-warning border border-warning-subtle{% endif %} fw-bold">
                                 {{ v.status }}

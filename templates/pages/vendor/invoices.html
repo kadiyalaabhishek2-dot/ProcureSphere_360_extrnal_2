@@ -87,33 +87,33 @@
     <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 table-wide" style="min-width: 760px;">
                     <thead class="bg-light">
                         <tr>
-                            <th class="text-secondary small fw-semibold text-uppercase ps-4 py-3">Invoice #</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Date</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Due Date</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Amount</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">PO Ref</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Status</th>
-                            <th class="text-secondary small fw-semibold text-uppercase text-end pe-4 py-3">Action</th>
+                            <th class="text-secondary small fw-semibold text-uppercase ps-4 py-3 text-nowrap">Invoice #</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3 text-nowrap">Date</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3 text-nowrap">Due Date</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3 text-nowrap">Amount</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3 text-nowrap">PO Ref</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3 text-nowrap">Status</th>
+                            <th class="text-secondary small fw-semibold text-uppercase text-end pe-4 py-3 text-nowrap">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for invoice in invoices %}
                         <tr>
-                            <td class="ps-4">
+                            <td class="ps-4 text-nowrap">
                                 <a href="{% url 'vendor_invoice_detail' invoice.id %}" class="fw-bold text-primary text-decoration-none font-monospace">{{ invoice.invoice_number }}</a>
                             </td>
-                            <td class="text-muted small">{{ invoice.invoice_date|date:"M d, Y" }}</td>
-                            <td class="text-muted small">{{ invoice.due_date|date:"M d, Y" }}</td>
-                            <td>
+                            <td class="text-muted small text-nowrap">{{ invoice.invoice_date|date:"M d, Y" }}</td>
+                            <td class="text-muted small text-nowrap">{{ invoice.due_date|date:"M d, Y" }}</td>
+                            <td class="text-nowrap">
                                 <span class="fw-bold text-dark">₹{{ invoice.total_amount }}</span>
                             </td>
-                            <td>
+                            <td class="text-nowrap">
                                 <a href="/vendor/purchase-orders/{{ invoice.po.id }}/" class="text-decoration-none text-primary fw-semibold">{{ invoice.po.po_number }}</a>
                             </td>
-                            <td>
+                            <td class="text-nowrap">
                                 {% if invoice.status == 'PAID' %}
                                     <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2 py-1">Paid</span>
                                 {% elif invoice.status == 'READY_FOR_PAYMENT' %}

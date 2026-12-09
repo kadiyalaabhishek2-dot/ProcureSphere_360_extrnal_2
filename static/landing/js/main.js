@@ -945,7 +945,7 @@
       .login-close-btn:hover { transform: scale(1.1); }
 
       /* Legal modal */
-      .legal-modal-overlay { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; }
+      .legal-modal-overlay { position: fixed; inset: 0; z-index: 6000; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; }
       .legal-modal-overlay.is-open { display: flex; }
       .legal-modal-container { background: #fff; border-radius: 20px; box-shadow: 0 32px 80px rgba(0,0,0,0.2); width: 90vw; max-width: 720px; max-height: 85vh; display: flex; flex-direction: column; animation: loginSlideIn 0.4s cubic-bezier(0.16,1,0.3,1); position: relative; }
       .legal-close-btn { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #374151; transition: background 0.2s; }
@@ -964,11 +964,11 @@
       .legal-section a { color: #1d68f6; }
 
       /* Overlay menu */
-      .overlay-menu-container { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+      .overlay-menu-container { position: fixed; inset: 0; z-index: 900; pointer-events: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
       .overlay-menu-container.is-open { pointer-events: auto; }
-      .overlay-menu-bg { position: absolute; inset: 0; background: rgba(10,18,32,0.92); backdrop-filter: blur(12px); opacity: 0; transition: opacity 0.4s ease; }
+      .overlay-menu-bg { position: fixed; inset: 0; background: rgba(10,18,32,0.92); backdrop-filter: blur(12px); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
       .overlay-menu-container.is-open .overlay-menu-bg { opacity: 1; }
-      .overlay-menu-content { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(24px,8vw,120px); gap: 4px; }
+      .overlay-menu-content { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-start; padding: 96px clamp(24px,8vw,120px) 48px; gap: 4px; box-sizing: border-box; }
       .overlay-menu-item { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; text-decoration: none; opacity: 0; transform: translateX(-24px); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16,1,0.3,1); }
       .overlay-menu-container.is-open .overlay-menu-item { opacity: 1; transform: none; }
       .overlay-menu-chapter { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); letter-spacing: 0.14em; font-family: 'DM Mono',monospace; }

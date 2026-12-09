@@ -7,20 +7,20 @@
 {% if metrics.pending_budget_exceptions > 0 %}
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card border-2 border-danger shadow-sm rounded-4 overflow-hidden" style="background-color: #FFF5F5;" role="alert">
+        <div class="card border-2 border-danger shadow-sm rounded-4" style="background-color: #FFF5F5;" role="alert">
             <div class="p-3 p-sm-4">
                 <div class="row align-items-center g-3">
                     <div class="col-12 col-xl-8">
-                        <div class="d-flex align-items-start gap-3">
-                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 48px; height: 48px; margin-top: 2px;">
-                                <i class="fa-solid fa-scale-unbalanced fs-4"></i>
+                        <div class="d-flex align-items-start gap-2 gap-sm-3">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 44px; height: 44px; margin-top: 2px;">
+                                <i class="fa-solid fa-scale-unbalanced fs-5"></i>
                             </div>
-                            <div>
+                            <div style="min-width: 0; flex: 1 1 auto;">
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                    <span class="badge bg-danger text-white rounded-pill px-2.5 py-1" style="font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;">
+                                    <span class="badge bg-danger text-white rounded-pill px-2.5 py-1 text-wrap text-start lh-sm" style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; max-width: 100%;">
                                         BUDGET OVERRUN ALERT &bull; ACTION REQUIRED
                                     </span>
-                                    <h6 class="fw-bold mb-0 text-dark font-heading fs-6">
+                                    <h6 class="fw-bold mb-0 text-dark font-heading fs-6 text-break">
                                         {{ metrics.pending_budget_exceptions }} Requisition{% if metrics.pending_budget_exceptions > 1 %}s{% endif %} Exceed Allocated Budget
                                     </h6>
                                 </div>
@@ -31,8 +31,8 @@
                         </div>
                     </div>
                     <div class="col-12 col-xl-4 text-start text-xl-end">
-                        <a href="#budget-exceptions-section" class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow-sm text-nowrap d-inline-flex align-items-center justify-content-center">
-                            <i class="fa-solid fa-scale-unbalanced me-2"></i> Review Budget Exceptions ({{ metrics.pending_budget_exceptions }})
+                        <a href="#budget-exceptions-section" class="btn btn-danger rounded-pill px-3 px-sm-4 py-2 fw-bold shadow-sm text-wrap d-inline-flex align-items-center justify-content-center w-100 w-xl-auto">
+                            <i class="fa-solid fa-scale-unbalanced me-2 flex-shrink-0"></i><span>Review Budget Exceptions ({{ metrics.pending_budget_exceptions }})</span>
                         </a>
                     </div>
                 </div>

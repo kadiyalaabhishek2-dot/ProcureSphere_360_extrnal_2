@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static %}
+{% load i18n static humanize %}
 
 {% block extrastyle %}
 {{ block.super }}
@@ -1056,7 +1056,7 @@
                                 <span class="badge rounded-pill"
                                     style="background: #DCFCE7; color: #15803D; font-size: 0.7rem; font-weight: 600; padding: 4px 10px;">Allocated</span>
                             </div>
-                            <div class="fw-bold my-2" style="color: #10B981; font-size: 2.2rem; line-height: 1;">₹{{ metrics.allocated_budget|floatformat:2|default:"750000.00" }}</div>
+                            <div class="fw-bold my-2" style="color: #15803D; font-size: clamp(1.1rem, 1.65vw, 1.75rem); line-height: 1.15; overflow-wrap: anywhere;">₹{{ metrics.allocated_budget|floatformat:2|default:"750000.00"|intcomma }}</div>
                             <div class="mt-2 pt-2 border-top small d-flex justify-content-between align-items-center"
                                 style="border-color: #E2E8F0 !important; color: #64748B;">
                                 <span>Across all cost centers</span>
