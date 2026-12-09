@@ -3,12 +3,12 @@
 {% block title %}Supplier Invoices & 3-Way Match — ProcureSphere 360 ERP{% endblock %}
 
 {% block content %}
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <div>
-        <h2 class="fw-bold text-dark mb-1"><i class="fa-solid fa-receipt text-danger me-2"></i> Supplier Invoices & 3-Way Match AP Desk</h2>
+<div class="d-flex flex-wrap align-items-start justify-content-between mb-4 gap-3">
+    <div style="min-width: 0; flex: 1 1 240px;">
+        <h2 class="fw-bold text-dark mb-1 text-break"><i class="fa-solid fa-receipt text-danger me-2"></i> Supplier Invoices & 3-Way Match AP Desk</h2>
         <p class="text-muted small mb-0">Automated PO, GRN, and Invoice matching with tolerance exception handling & payment readiness.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-danger fw-bold rounded-pill px-4 shadow-sm" hx-get="/invoices/create/" hx-target="#modal-content-body" data-bs-toggle="modal" data-bs-target="#modal-container">
             <i class="fa-solid fa-plus me-1"></i> Submit Invoice
         </button>
@@ -31,7 +31,7 @@
 
 <!-- Status Filter Pills -->
 <div class="mb-4">
-    <div class="btn-group border rounded-pill p-1 bg-white shadow-sm" role="group">
+    <div class="d-inline-flex flex-wrap gap-1 border rounded-4 p-1 bg-white shadow-sm" role="group">
         <a href="/invoices/" class="btn btn-sm rounded-pill px-3 {% if not status_filter %}btn-danger{% else %}btn-light{% endif %}">All Invoices</a>
         <a href="/invoices/?status=MATCHED" class="btn btn-sm rounded-pill px-3 {% if status_filter == 'MATCHED' %}btn-danger{% else %}btn-light{% endif %}">Matched</a>
         <a href="/invoices/?status=EXCEPTION" class="btn btn-sm rounded-pill px-3 {% if status_filter == 'EXCEPTION' %}btn-danger{% else %}btn-light{% endif %}">Exceptions</a>

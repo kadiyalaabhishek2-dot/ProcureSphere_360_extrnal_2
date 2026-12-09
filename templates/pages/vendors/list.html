@@ -309,11 +309,11 @@
 
                     <td class="ps-3 text-nowrap"><code class="fw-semibold">{{ vendor.vendor_number }}</code></td>
 
-                    <td>
+                    <td style="min-width: 170px; max-width: 260px;">
 
-                        <a href="{% if mode == 'governance' %}{% url 'vendor_detail_status' vendor.id %}?section=governance{% else %}{% url 'vendor_detail' vendor.id %}?section={{ mode|default:'master' }}{% endif %}" class="fw-semibold text-decoration-none text-dark">{{ vendor.legal_name|safe_display }}</a>
+                        <a href="{% if mode == 'governance' %}{% url 'vendor_detail_status' vendor.id %}?section=governance{% else %}{% url 'vendor_detail' vendor.id %}?section={{ mode|default:'master' }}{% endif %}" class="fw-semibold text-decoration-none text-dark text-break d-inline-block">{{ vendor.legal_name|safe_display }}</a>
 
-                        {% if vendor.trade_name %}<div class="small text-muted">{{ vendor.trade_name }}</div>{% endif %}
+                        {% if vendor.trade_name %}<div class="small text-muted text-break">{{ vendor.trade_name }}</div>{% endif %}
 
                     </td>
 

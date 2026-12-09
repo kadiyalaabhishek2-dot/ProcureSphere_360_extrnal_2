@@ -401,12 +401,12 @@
                                 it.status === 'REJECTED' ? 'bg-danger' :
                                 it.status === 'BUDGET_REVIEW' ? 'bg-danger' : 'bg-warning text-dark';
 
-            let valueDisplay = `$${it.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            let valueDisplay = `₹${it.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
             if (!isPR && it.delta_amount !== null) {
                 const deltaPrefix = it.delta_amount > 0 ? '+' : '';
                 valueDisplay = `
-                    <div class="fw-bold text-dark">${deltaPrefix}$${it.delta_amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                    <div class="text-muted small" style="font-size: 0.7rem;">Rev: $${it.revised_amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    <div class="fw-bold text-dark">${deltaPrefix}₹${it.delta_amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    <div class="text-muted small" style="font-size: 0.7rem;">Rev: ₹${it.revised_amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                 `;
             }
 
@@ -572,7 +572,7 @@
         refEl.textContent = item.reference_number;
         titleTextEl.textContent = item.title;
         subtextEl.textContent = `${item.department} · ${item.requester_name}`;
-        amountEl.textContent = `$${item.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        amountEl.textContent = `₹${item.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         justEl.textContent = item.justification || 'No justification details recorded.';
 
         modal.show();

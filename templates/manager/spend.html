@@ -14,9 +14,9 @@
 
     <!-- Page Header Area -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-bold px-3 py-1 rounded-pill shadow-xs" style="font-size: 0.75rem; letter-spacing: 0.04em;">
+        <div style="min-width: 0; flex: 1 1 auto;">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-bold px-3 py-1 rounded-pill shadow-xs text-wrap text-start lh-sm" style="font-size: 0.75rem; letter-spacing: 0.04em;">
                     <i class="fa-solid fa-chart-line me-1 text-info"></i> FINANCIAL GOVERNANCE
                 </span>
                 <span class="text-muted small">Budget commitments, actual expenditures, and cost center allocation</span>
@@ -24,7 +24,7 @@
             <h1 class="h3 fw-bold text-dark mb-1 font-heading">Spend Analysis & Budget Ledger</h1>
             <p class="text-muted small mb-0">Double-entry SpendLedger reconciliation: Allocated Budgets &rarr; Reserved PRs &rarr; Committed POs &rarr; Actual Invoiced Spend.</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <a href="/manager/" class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-2xs">
                 <i class="fa-solid fa-arrow-left me-1"></i>Back to Dashboard
             </a>
@@ -81,57 +81,57 @@
     <div class="row g-3 mb-4">
         <!-- Allocated Budget -->
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-primary h-100">
+            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-primary h-100" style="min-width: 0;">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Allocated Budget</span>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.75rem;">Allocated Budget</span>
                     <i class="fa-solid fa-vault text-primary"></i>
                 </div>
-                <h3 class="fw-bold text-dark mb-0 font-heading" id="spendAllocatedBudget">₹0.00</h3>
+                <h3 class="fw-bold text-dark mb-0 font-heading" id="spendAllocatedBudget" style="font-size: clamp(1rem, 1.75vw, 1.5rem); overflow-wrap: anywhere;">₹0.00</h3>
                 <span class="text-muted small">Authorized baseline limit</span>
             </div>
         </div>
         <!-- Reserved (PRs) -->
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-warning h-100">
+            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-warning h-100" style="min-width: 0;">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Reserved Amount (PRs)</span>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.75rem;">Reserved Amount (PRs)</span>
                     <i class="fa-solid fa-lock text-warning"></i>
                 </div>
-                <h3 class="fw-bold text-dark mb-0 font-heading" id="spendReservedAmount">₹0.00</h3>
+                <h3 class="fw-bold text-dark mb-0 font-heading" id="spendReservedAmount" style="font-size: clamp(1rem, 1.75vw, 1.5rem); overflow-wrap: anywhere;">₹0.00</h3>
                 <span class="text-muted small">Requisitions in approval</span>
             </div>
         </div>
         <!-- Committed Spend (POs) -->
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-indigo h-100">
+            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-indigo h-100" style="min-width: 0;">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Committed Spend</span>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.75rem;">Committed Spend</span>
                     <i class="fa-solid fa-file-contract text-indigo"></i>
                 </div>
-                <h3 class="fw-bold text-indigo mb-0 font-heading" id="spendCommittedAmount">₹0.00</h3>
+                <h3 class="fw-bold text-indigo mb-0 font-heading" id="spendCommittedAmount" style="font-size: clamp(1rem, 1.75vw, 1.5rem); overflow-wrap: anywhere;">₹0.00</h3>
                 <span class="text-muted small" id="spendCommitmentRatio">Issued purchase orders</span>
             </div>
         </div>
         <!-- Actual Invoiced Spend -->
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-emerald h-100">
+            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-emerald h-100" style="min-width: 0;">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Actual Spend</span>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.75rem;">Actual Spend</span>
                     <i class="fa-solid fa-receipt text-emerald"></i>
                 </div>
-                <h3 class="fw-bold text-emerald mb-0 font-heading" id="spendActualAmount">₹0.00</h3>
+                <h3 class="fw-bold text-emerald mb-0 font-heading" id="spendActualAmount" style="font-size: clamp(1rem, 1.75vw, 1.5rem); overflow-wrap: anywhere;">₹0.00</h3>
                 <span class="text-muted small">Invoiced & realized spend</span>
             </div>
         </div>
 
         <!-- Available Balance -->
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-cyan h-100">
+            <div class="card border-0 shadow-sm rounded-3 bg-white p-3 border-start border-4 border-cyan h-100" style="min-width: 0;">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Available Balance</span>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.75rem;">Available Balance</span>
                     <i class="fa-solid fa-scale-balanced text-cyan"></i>
                 </div>
-                <h3 class="fw-bold text-dark mb-0 font-heading" id="spendAvailableBalance">₹0.00</h3>
+                <h3 class="fw-bold text-dark mb-0 font-heading" id="spendAvailableBalance" style="font-size: clamp(1rem, 1.75vw, 1.5rem); overflow-wrap: anywhere;">₹0.00</h3>
                 <span class="text-muted small">Uncommitted funds</span>
             </div>
         </div>
@@ -265,7 +265,7 @@
                                             <tr>
                                                 <th>Vendor</th>
                                                 <th>Category</th>
-                                                <th>Committed ($)</th>
+                                                <th>Committed (₹)</th>
                                                 <th class="text-end">POs</th>
                                             </tr>
                                         </thead>
@@ -284,7 +284,7 @@
                                         <thead class="small text-uppercase">
                                             <tr>
                                                 <th>Category</th>
-                                                <th>Total Spend ($)</th>
+                                                <th>Total Spend (₹)</th>
                                                 <th class="text-end">POs</th>
                                             </tr>
                                         </thead>
@@ -306,10 +306,10 @@
                             <thead class="table-light small text-uppercase">
                                 <tr>
                                     <th class="ps-4">Period / Month</th>
-                                    <th>Reserved Amount ($)</th>
-                                    <th>Committed PO Spend ($)</th>
-                                    <th>Actual Invoiced Spend ($)</th>
-                                    <th class="pe-4 text-end">Total Activity ($)</th>
+                                    <th>Reserved Amount (₹)</th>
+                                    <th>Committed PO Spend (₹)</th>
+                                    <th>Actual Invoiced Spend (₹)</th>
+                                    <th class="pe-4 text-end">Total Activity (₹)</th>
                                 </tr>
                             </thead>
                             <tbody id="trendsTableBody">
@@ -327,7 +327,7 @@
                                 <tr>
                                     <th class="ps-4">Date / Time</th>
                                     <th>Type</th>
-                                    <th>Amount ($)</th>
+                                    <th>Amount (₹)</th>
                                     <th>Reference #</th>
                                     <th>Cost Center</th>
                                     <th>Department</th>
@@ -511,11 +511,11 @@
                         <div class="fw-bold text-dark">${d.name}</div>
                         <span class="badge bg-slate-100 text-dark border small">${d.code}</span>
                     </td>
-                    <td class="fw-semibold text-dark">$${Number(d.allocated).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-warning fw-semibold">$${Number(d.reserved).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-indigo fw-semibold">$${Number(d.committed).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-emerald fw-semibold">$${Number(d.actual).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="fw-bold ${Number(d.available) < 0 ? 'text-danger' : 'text-dark'}">$${Number(d.available).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="fw-semibold text-dark">₹${Number(d.allocated).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-warning fw-semibold">₹${Number(d.reserved).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-indigo fw-semibold">₹${Number(d.committed).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-emerald fw-semibold">₹${Number(d.actual).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="fw-bold ${Number(d.available) < 0 ? 'text-danger' : 'text-dark'}">₹${Number(d.available).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                     <td class="pe-4">
                         <span class="badge ${badgeClass} rounded-pill px-2 py-1">${util.toFixed(1)}%</span>
                     </td>
@@ -542,11 +542,11 @@
                     </td>
                     <td>${cc.department}</td>
                     <td><span class="badge bg-slate-100 text-dark border">${cc.fiscal_period}</span></td>
-                    <td class="fw-semibold">$${Number(cc.allocated).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-warning">$${Number(cc.reserved).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-indigo">$${Number(cc.committed).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-emerald">$${Number(cc.actual).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="fw-bold ${Number(cc.available) < 0 ? 'text-danger' : 'text-dark'}">$${Number(cc.available).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="fw-semibold">₹${Number(cc.allocated).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-warning">₹${Number(cc.reserved).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-indigo">₹${Number(cc.committed).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-emerald">₹${Number(cc.actual).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="fw-bold ${Number(cc.available) < 0 ? 'text-danger' : 'text-dark'}">₹${Number(cc.available).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                     <td class="pe-4">
                         <span class="badge ${badgeClass} rounded-pill px-2 py-1">${util.toFixed(1)}%</span>
                     </td>
@@ -567,7 +567,7 @@
                         <span class="text-muted small">${v.vendor_number}</span>
                     </td>
                     <td><span class="badge bg-light text-dark border">${v.category}</span></td>
-                    <td class="fw-bold text-indigo">$${Number(v.committed_spend).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="fw-bold text-indigo">₹${Number(v.committed_spend).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                     <td class="text-end fw-semibold">${v.po_count}</td>
                 </tr>
             `).join('');
@@ -580,7 +580,7 @@
             cBody.innerHTML = categories.map(c => `
                 <tr>
                     <td class="fw-semibold text-dark">${c.category}</td>
-                    <td class="fw-bold text-emerald">$${Number(c.spend).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="fw-bold text-emerald">₹${Number(c.spend).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                     <td class="text-end fw-semibold">${c.po_count}</td>
                 </tr>
             `).join('');
@@ -599,10 +599,10 @@
             return `
                 <tr>
                     <td class="ps-4 fw-bold text-dark"><i class="fa-solid fa-calendar me-2 text-muted"></i> ${t.month}</td>
-                    <td class="text-warning">$${Number(t.reservation).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-indigo">$${Number(t.commitment).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="text-emerald">$${Number(t.actual).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                    <td class="pe-4 text-end fw-bold text-dark">$${tot.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-warning">₹${Number(t.reservation).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-indigo">₹${Number(t.commitment).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="text-emerald">₹${Number(t.actual).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="pe-4 text-end fw-bold text-dark">₹${tot.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                 </tr>
             `;
         }).join('');
@@ -632,7 +632,7 @@
                 <tr>
                     <td class="ps-4 small text-muted">${e.created_at}</td>
                     <td><span class="badge ${badgeClass} fw-bold">${e.entry_type}</span></td>
-                    <td class="fw-bold text-dark">$${Number(e.amount).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="fw-bold text-dark">₹${Number(e.amount).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                     <td><code class="text-dark fw-semibold">${e.reference_number || 'N/A'}</code></td>
                     <td>${e.cost_center_code}</td>
                     <td>${e.department_name}</td>

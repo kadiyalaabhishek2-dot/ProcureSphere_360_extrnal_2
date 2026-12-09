@@ -106,29 +106,29 @@
     <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0" style="min-width: 780px;">
                     <thead class="bg-light">
                         <tr>
-                            <th class="text-secondary small fw-semibold text-uppercase ps-4 py-3">Contract #</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Title &amp; Reference</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Value</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Effective Term</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Owner / Buyer</th>
-                            <th class="text-secondary small fw-semibold text-uppercase py-3">Status</th>
-                            <th class="text-secondary small fw-semibold text-uppercase pe-4 py-3 text-end">Action</th>
+                            <th class="text-secondary small fw-semibold text-uppercase ps-4 py-3 text-nowrap">Contract #</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3" style="min-width: 200px;">Title &amp; Reference</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3 text-nowrap">Value</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3" style="min-width: 150px;">Effective Term</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3" style="min-width: 160px;">Owner / Buyer</th>
+                            <th class="text-secondary small fw-semibold text-uppercase py-3 text-nowrap">Status</th>
+                            <th class="text-secondary small fw-semibold text-uppercase pe-4 py-3 text-end text-nowrap">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for contract in contracts %}
                         <tr>
-                            <td class="ps-4">
+                            <td class="ps-4 text-nowrap">
                                 <a href="{% url 'vendor_contract_detail' contract_id=contract.id %}" class="fw-bold text-primary text-decoration-none">
                                     {{ contract.contract_number }}
                                 </a>
                                 <div class="small text-muted">v{{ contract.version }}</div>
                             </td>
-                            <td>
-                                <a href="{% url 'vendor_contract_detail' contract_id=contract.id %}" class="fw-semibold text-dark text-decoration-none d-block">
+                            <td style="min-width: 200px;">
+                                <a href="{% url 'vendor_contract_detail' contract_id=contract.id %}" class="fw-semibold text-dark text-decoration-none d-block text-break">
                                     {{ contract.title }}
                                 </a>
                                 {% if contract.po %}
@@ -137,11 +137,11 @@
                                 <span class="small text-muted"><i class="fa-solid fa-link me-1"></i> RFQ: <a href="{% url 'vendor_sourcing_detail' event_id=contract.sourcing_event.id %}" class="text-decoration-none">{{ contract.sourcing_event.event_number }}</a></span>
                                 {% endif %}
                             </td>
-                            <td>
+                            <td class="text-nowrap">
                                 <span class="fw-bold text-dark">₹{{ contract.contract_value|floatformat:2 }}</span>
                             </td>
                             <td class="text-muted small">
-                                <div>{{ contract.start_date|date:"M d, Y" }} &rarr; {{ contract.end_date|date:"M d, Y" }}</div>
+                                <div class="text-nowrap">{{ contract.start_date|date:"M d, Y" }} &rarr; {{ contract.end_date|date:"M d, Y" }}</div>
                                 {% if contract.days_remaining > 0 %}
                                     <span class="badge {% if contract.days_remaining <= 30 %}bg-warning text-dark{% else %}bg-light text-muted border{% endif %} rounded-pill px-2 py-0" style="font-size: 0.72rem;">
                                         {{ contract.days_remaining }} days left
@@ -152,13 +152,13 @@
                             </td>
                             <td class="small text-muted">
                                 {% if contract.contract_owner %}
-                                    <div class="fw-semibold text-dark">{{ contract.contract_owner.get_full_name|default:contract.contract_owner.username }}</div>
-                                    <div class="text-muted" style="font-size:0.75rem;">{{ contract.contract_owner.email }}</div>
+                                    <div class="fw-semibold text-dark text-break">{{ contract.contract_owner.get_full_name|default:contract.contract_owner.username }}</div>
+                                    <div class="text-muted text-break" style="font-size:0.75rem;">{{ contract.contract_owner.email }}</div>
                                 {% else %}
                                     <span class="text-muted">Procurement Admin</span>
                                 {% endif %}
                             </td>
-                            <td>
+                            <td class="text-nowrap">
                                 {% if contract.status == 'ACTIVE' %}
                                     <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2 py-1">Active</span>
                                 {% elif contract.status == 'EXPIRED' or contract.status == 'TERMINATED' %}
@@ -171,7 +171,7 @@
                                     <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary rounded-pill px-2 py-1">{{ contract.get_status_display }}</span>
                                 {% endif %}
                             </td>
-                            <td class="pe-4 text-end">
+                            <td class="pe-4 text-end text-nowrap">
                                 <a href="{% url 'vendor_contract_detail' contract_id=contract.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1 fw-semibold">
                                     <i class="fa-solid fa-file-contract me-1"></i> View Terms &rarr;
                                 </a>

@@ -11,13 +11,13 @@
 
 {% block content %}
 <div class="d-flex flex-wrap gap-2 align-items-start justify-content-between mb-3">
-    <div>
+    <div style="min-width: 0; flex: 1 1 240px;">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-            <code class="h5 mb-0">{{ event.event_number }}</code>
+            <code class="h5 mb-0 text-break">{{ event.event_number }}</code>
             <span class="badge bg-light text-dark border">{{ event.get_event_type_display }}</span>
             {% include 'sourcing/partials/status_badge.html' with status=event.status label=event.get_status_display %}
         </div>
-        <h2 class="fw-bold text-dark mb-0">{{ event.title }}</h2>
+        <h2 class="fw-bold text-dark mb-0 text-break">{{ event.title }}</h2>
     </div>
     <div class="d-flex flex-wrap gap-2">
         {% if user.role_code == 'PROC_MGR' %}
@@ -252,14 +252,14 @@
                     <div class="mt-2 mb-3 border-top pt-2">
                         <div class="small fw-semibold text-muted mb-2">Submitted Proposals</div>
                         {% for row in evaluation_rows %}
-                            <div class="border rounded p-2 mb-2 bg-light small">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-semibold text-dark">{{ row.vendor.legal_name|safe_display }}</span>
-                                    <span class="badge bg-secondary">{{ row.bid.bid_number }}</span>
+                            <div class="border rounded p-2 mb-2 bg-light small" style="min-width: 0;">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                    <span class="fw-semibold text-dark text-break" style="min-width: 0;">{{ row.vendor.legal_name|safe_display }}</span>
+                                    <span class="badge bg-secondary flex-shrink-0">{{ row.bid.bid_number }}</span>
                                 </div>
-                                <div class="text-muted mb-1"><strong>Technical:</strong> {{ row.bid.technical_proposal|default:row.bid.proposal_summary|default:"—"|linebreaksbr }}</div>
+                                <div class="text-muted mb-1 text-break"><strong>Technical:</strong> {{ row.bid.technical_proposal|default:row.bid.proposal_summary|default:"—"|linebreaksbr }}</div>
                                 {% if row.commercial_proposal %}
-                                    <div class="text-muted"><strong>Commercial:</strong> {{ row.commercial_proposal|linebreaksbr }}</div>
+                                    <div class="text-muted text-break"><strong>Commercial:</strong> {{ row.commercial_proposal|linebreaksbr }}</div>
                                 {% endif %}
                             </div>
                         {% endfor %}

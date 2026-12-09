@@ -1,4 +1,5 @@
 {% extends 'layouts/approver_base.html' %}
+{% load humanize %}
 
 {% block approver_title %}Department Approver Dashboard{% endblock %}
 
@@ -117,12 +118,12 @@
         <!-- Card 1: Total Requisitions (Cyan Accent) -->
         <div class="col-12 col-sm-6 col-xl-3">
             <a href="/approver/department-prs/" class="metric-card-link">
-                <div class="card metric-card h-100 shadow-sm border-0 rounded-4 p-3 p-md-4 transition-all" style="border: 2px solid #00B8D9 !important; background-color: #FFFFFF;">
+                <div class="card metric-card h-100 shadow-sm border-0 rounded-4 p-3 p-md-4 transition-all" style="border: 2px solid #0E7490 !important; background-color: #FFFFFF;">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <span class="text-secondary small fw-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">TOTAL REQUISITIONS</span>
-                        <span class="badge rounded-pill bg-info bg-opacity-10 text-dark fw-semibold px-2.5 py-1" style="font-size: 0.7rem;">Verified</span>
+                        <span class="text-secondary small fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">TOTAL REQUISITIONS</span>
+                        <span class="badge rounded-pill bg-info bg-opacity-10 text-dark fw-semibold px-2.5 py-1" style="font-size: 0.75rem;">Verified</span>
                     </div>
-                    <div class="fw-bold mb-2" style="font-size: 2.1rem; color: #00B8D9; line-height: 1.1;">{{ metrics.total_prs_count|default:"0" }}</div>
+                    <div class="fw-bold mb-2" style="font-size: 2.1rem; color: #0E7490; line-height: 1.1;">{{ metrics.total_prs_count|default:"0" }}</div>
                     <div class="mt-auto pt-2 border-top small text-secondary d-flex justify-content-between align-items-center" style="font-size: 0.8rem; border-color: #DEE2E6 !important;">
                         <span>All Time: <strong class="text-dark">{{ metrics.total_prs_count|default:"0" }}</strong></span>
                         <span class="fw-semibold text-info">View All <i class="fa-solid fa-arrow-right ms-1"></i></span>
@@ -177,7 +178,7 @@
                             {% if metrics.is_budget_overdrawn %}Exhausted{% else %}Cost Center{% endif %}
                         </span>
                     </div>
-                    <div class="fw-bold mb-2" style="font-size: 2.1rem; color: #0D6EFD; line-height: 1.1;" title="{% if metrics.is_budget_overdrawn %}Available: ₹0.00 (Overrun: ₹{{ metrics.budget_overrun_amount|floatformat:2 }}){% else %}₹{{ metrics.available_budget|floatformat:2 }}{% endif %}">₹{{ metrics.available_budget|floatformat:2 }}</div>
+                    <div class="fw-bold mb-2" style="font-size: clamp(1.15rem, 1.8vw, 1.85rem); color: #0D6EFD; line-height: 1.15; overflow-wrap: anywhere;" title="{% if metrics.is_budget_overdrawn %}Available: ₹0.00 (Overrun: ₹{{ metrics.budget_overrun_amount|floatformat:2|intcomma }}){% else %}₹{{ metrics.available_budget|floatformat:2|intcomma }}{% endif %}">₹{{ metrics.available_budget|floatformat:2|intcomma }}</div>
                     <div class="mt-auto pt-2 border-top small text-secondary d-flex justify-content-between align-items-center" style="font-size: 0.8rem; border-color: #DEE2E6 !important;">
                         <span>Funds: <strong class="{% if metrics.is_budget_overdrawn %}text-danger{% else %}text-dark{% endif %}">{{ user_department.code|default:"Allocated" }}{% if metrics.is_budget_overdrawn %} (Overrun){% endif %}</strong></span>
                         <span class="fw-semibold text-primary">Details <i class="fa-solid fa-arrow-right ms-1"></i></span>
@@ -214,7 +215,7 @@
                             </div>
                         </div>
                         <div class="text-end flex-shrink-0">
-                            <div class="fw-bold font-monospace {% if pr.status == 'BUDGET_REVIEW' or pr.is_over_budget %}text-danger{% else %}text-dark{% endif %} fs-6">₹{{ pr.total_amount|floatformat:2 }}</div>
+                            <div class="fw-bold font-monospace {% if pr.status == 'BUDGET_REVIEW' or pr.is_over_budget %}text-danger{% else %}text-dark{% endif %} fs-6">₹{{ pr.total_amount|floatformat:2|intcomma }}</div>
                             {% if pr.status == 'BUDGET_REVIEW' or pr.is_over_budget %}
                                 <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">
                                     <i class="fa-solid fa-scale-unbalanced me-1"></i>Over Budget
@@ -330,7 +331,7 @@
                                     <div class="fw-semibold text-dark small text-truncate" style="max-width: 150px;" title="{{ pr.requester.email }}">{{ pr.requester.email }}</div>
                                 </td>
                                 <td><span class="badge bg-light text-secondary border">{{ pr.department.name }}</span></td>
-                                <td class="fw-bold font-monospace text-end {% if pr.status == 'BUDGET_REVIEW' or pr.is_over_budget %}text-danger{% else %}text-dark{% endif %}">₹{{ pr.total_amount|floatformat:2 }}</td>
+                                <td class="fw-bold font-monospace text-end {% if pr.status == 'BUDGET_REVIEW' or pr.is_over_budget %}text-danger{% else %}text-dark{% endif %}">₹{{ pr.total_amount|floatformat:2|intcomma }}</td>
                                 <td class="text-center">
                                     {% if pr.status == 'BUDGET_REVIEW' or pr.is_over_budget %}
                                         <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2.5 py-1" title="PR budget exceeds allocation - Routed to Finance AP">
