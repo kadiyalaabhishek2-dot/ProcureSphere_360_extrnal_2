@@ -9,7 +9,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.accounts.models import Role
-from apps.core.validators import validate_invoice_number, validate_payment_reference
+from apps.core.validators import (
+    parse_uuid_or_404,
+    validate_invoice_number,
+    validate_payment_reference,
+)
 from apps.invoices.models import MatchException, MatchTolerancePolicy, SupplierInvoice
 from apps.invoices.services import (
     approve_supplier_invoice_service,
@@ -187,6 +191,7 @@ def tolerance_settings_view(request):
 @login_required(login_url="/login/")
 def invoice_detail_view(request, invoice_id):
     _enforce_internal_invoice_access(request)
+    invoice_uuid = parse_uuid_or_404(invoice_id, label="Invoice")
     invoice = get_object_or_404(
         scope_invoices_queryset(
             SupplierInvoice.objects.select_related("vendor", "po").prefetch_related(
@@ -198,7 +203,7 @@ def invoice_detail_view(request, invoice_id):
             ),
             request.user,
         ),
-        id=invoice_id,
+        id=invoice_uuid,
     )
     user_role = getattr(request.user, "role_code", None) or (
         request.user.role.code if hasattr(request.user, "role") and request.user.role else ""
@@ -271,7 +276,10 @@ def validate_invoice_view(request, invoice_id):
     _enforce_internal_invoice_access(
         request, allowed_roles=[Role.FINANCE_AP, Role.SUPER_ADMIN, "FINANCE_AP", "SUPER_ADMIN"]
     )
-    invoice = get_object_or_404(SupplierInvoice, id=invoice_id)
+    invoice_uuid = parse_uuid_or_404(invoice_id, label="Invoice")
+    invoice = get_object_or_404(
+        scope_invoices_queryset(SupplierInvoice.objects.all(), request.user), id=invoice_uuid
+    )
     if request.method == "POST":
         try:
             run_3_way_match_service(invoice=invoice, user=request.user)
@@ -294,9 +302,10 @@ def exceptions_list_view(request):
 @login_required(login_url="/login/")
 def exception_detail_view(request, exception_id):
     _enforce_internal_invoice_access(request)
+    exception_uuid = parse_uuid_or_404(exception_id, label="Match exception")
     scoped_invoices = scope_invoices_queryset(SupplierInvoice.objects.all(), request.user)
     exception = get_object_or_404(
-        MatchException.objects.filter(invoice__in=scoped_invoices), id=exception_id
+        MatchException.objects.filter(invoice__in=scoped_invoices), id=exception_uuid
     )
     return render(request, "pages/invoices/exception_detail.html", {"exception": exception})
 
@@ -306,9 +315,13 @@ def resolve_exception_view(request, exception_id):
     _enforce_internal_invoice_access(
         request, allowed_roles=[Role.FINANCE_AP, Role.SUPER_ADMIN, "FINANCE_AP", "SUPER_ADMIN"]
     )
+    exception_uuid = parse_uuid_or_404(exception_id, label="Match exception")
 
     if request.method == "POST":
-        exception = get_object_or_404(MatchException, id=exception_id)
+        scoped_invoices = scope_invoices_queryset(SupplierInvoice.objects.all(), request.user)
+        exception = get_object_or_404(
+            MatchException.objects.filter(invoice__in=scoped_invoices), id=exception_uuid
+        )
         action = request.POST.get("action")  # 'RESOLVE' or 'REJECT'
         notes = request.POST.get("resolution_notes", "").strip()
 
@@ -347,7 +360,10 @@ def pay_invoice_view(request, invoice_id):
     _enforce_internal_invoice_access(
         request, allowed_roles=[Role.FINANCE_AP, Role.SUPER_ADMIN, "FINANCE_AP", "SUPER_ADMIN"]
     )
-    invoice = get_object_or_404(SupplierInvoice, id=invoice_id)
+    invoice_uuid = parse_uuid_or_404(invoice_id, label="Invoice")
+    invoice = get_object_or_404(
+        scope_invoices_queryset(SupplierInvoice.objects.all(), request.user), id=invoice_uuid
+    )
     if request.method == "POST":
         payment_reference = request.POST.get("payment_reference", "").strip()
         payment_method = request.POST.get("payment_method", "ACH_TRANSFER").strip()
@@ -388,7 +404,10 @@ def approve_invoice_view(request, invoice_id):
     _enforce_internal_invoice_access(
         request, allowed_roles=[Role.FINANCE_AP, Role.SUPER_ADMIN, "FINANCE_AP", "SUPER_ADMIN"]
     )
-    invoice = get_object_or_404(SupplierInvoice, id=invoice_id)
+    invoice_uuid = parse_uuid_or_404(invoice_id, label="Invoice")
+    invoice = get_object_or_404(
+        scope_invoices_queryset(SupplierInvoice.objects.all(), request.user), id=invoice_uuid
+    )
     if request.method == "POST":
         notes = request.POST.get("approval_notes", "").strip()
         try:
@@ -418,7 +437,10 @@ def reject_invoice_view(request, invoice_id):
     _enforce_internal_invoice_access(
         request, allowed_roles=[Role.FINANCE_AP, Role.SUPER_ADMIN, "FINANCE_AP", "SUPER_ADMIN"]
     )
-    invoice = get_object_or_404(SupplierInvoice, id=invoice_id)
+    invoice_uuid = parse_uuid_or_404(invoice_id, label="Invoice")
+    invoice = get_object_or_404(
+        scope_invoices_queryset(SupplierInvoice.objects.all(), request.user), id=invoice_uuid
+    )
     if request.method == "POST":
         rejection_reason = request.POST.get("rejection_reason", "").strip()
         if not rejection_reason:
@@ -449,7 +471,10 @@ def request_correction_view(request, invoice_id):
     _enforce_internal_invoice_access(
         request, allowed_roles=[Role.FINANCE_AP, Role.SUPER_ADMIN, "FINANCE_AP", "SUPER_ADMIN"]
     )
-    invoice = get_object_or_404(SupplierInvoice, id=invoice_id)
+    invoice_uuid = parse_uuid_or_404(invoice_id, label="Invoice")
+    invoice = get_object_or_404(
+        scope_invoices_queryset(SupplierInvoice.objects.all(), request.user), id=invoice_uuid
+    )
     if request.method == "POST":
         correction_notes = request.POST.get("correction_notes", "").strip()
         if not correction_notes:
@@ -750,14 +775,19 @@ def finance_receipt_detail_view(request, grn_id):
     _enforce_internal_invoice_access(
         request, allowed_roles=[Role.FINANCE_AP, Role.SUPER_ADMIN, "FINANCE_AP", "SUPER_ADMIN"]
     )
-    grn = get_object_or_404(
-        GoodsReceipt.objects.select_related(
-            "po__vendor", "po__cost_center", "received_by"
-        ).prefetch_related(
-            "lines__po_line", "lines__inspection__inspected_by", "lines__rejections"
-        ),
-        id=grn_id,
-    )
+    grn_uuid = parse_uuid_or_404(grn_id, label="Goods receipt")
+    grn_qs = GoodsReceipt.objects.select_related(
+        "po__vendor", "po__cost_center", "received_by"
+    ).prefetch_related("lines__po_line", "lines__inspection__inspected_by", "lines__rejections")
+    from apps.organization.selectors import resolve_user_scope_organization
+
+    scoped_org = resolve_user_scope_organization(request.user)
+    if scoped_org:
+        grn_qs = grn_qs.filter(
+            Q(po__cost_center__department__organization=scoped_org)
+            | Q(po__requisition__department__organization=scoped_org)
+        )
+    grn = get_object_or_404(grn_qs, id=grn_uuid)
     from apps.audit.models import AuditLog
 
     line_ids = [str(line.id) for line in grn.lines.all()]

@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.models import Role
 from apps.audit.models import AuditLog
+from apps.core.validators import parse_uuid_or_404
 
 from .forms import (
     ContractAmendmentForm,
@@ -507,7 +508,8 @@ def milestone_create_view(request, contract_id):
 @login_required(login_url="/login/")
 @require_POST
 def milestone_toggle_view(request, contract_id, milestone_id):
-    milestone = get_object_or_404(ContractMilestone, id=milestone_id, contract_id=contract_id)
+    milestone_uuid = parse_uuid_or_404(milestone_id, label="Contract milestone")
+    milestone = get_object_or_404(ContractMilestone, id=milestone_uuid, contract_id=contract_id)
     role_code = _get_user_role(request.user)
     if not (
         request.user.is_superuser
@@ -563,7 +565,8 @@ def obligation_create_view(request, contract_id):
 @login_required(login_url="/login/")
 @require_POST
 def obligation_toggle_view(request, contract_id, obligation_id):
-    obligation = get_object_or_404(ContractObligation, id=obligation_id, contract_id=contract_id)
+    obligation_uuid = parse_uuid_or_404(obligation_id, label="Contract obligation")
+    obligation = get_object_or_404(ContractObligation, id=obligation_uuid, contract_id=contract_id)
     role_code = _get_user_role(request.user)
     if not (
         request.user.is_superuser

@@ -297,7 +297,11 @@ def validate_file_upload(file, allowed_extensions=None):
 
     # 2. Maximum file size check
     if file_size > MAX_FILE_SIZE_BYTES:
-        raise ValidationError(_("File size exceeds 10MB upload limit (File size exceeds maximum allowed limit of 10MB)."))
+        raise ValidationError(
+            _(
+                "File size exceeds 10MB upload limit (File size exceeds maximum allowed limit of 10MB)."
+            )
+        )
 
     # 3. Extension check
     file_name = getattr(file, "name", "")
@@ -728,3 +732,15 @@ def validate_payment_reference(value: str) -> str:
         )
 
     return val
+
+
+def parse_uuid_or_404(raw_id, label: str = "Record"):
+    """Validate that a string route parameter parses as UUID or raise Http404."""
+    import uuid
+
+    from django.http import Http404
+
+    try:
+        return uuid.UUID(str(raw_id).strip())
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise Http404(f"{label} not found.") from exc
