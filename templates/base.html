@@ -1481,10 +1481,17 @@
     {% endblock layout %}
 
     <!-- HTMX Modal Container -->
-    <div id="modal-container" class="modal fade" tabindex="-1">
+    <div id="modal-container" class="modal fade" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content glass-card" id="modal-content-body">
-                <!-- HTMX partial loaded dynamically here -->
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark mb-0">Loading...</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-center text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></div>
+                    <span>Loading dialog content...</span>
+                </div>
             </div>
         </div>
     </div>
@@ -1580,12 +1587,88 @@
             }
         });
 
+        function renderModalFallbackState(titleText, messageText, isError) {
+            var bodyEl = document.getElementById('modal-content-body');
+            if (!bodyEl) return;
+
+            var header = document.createElement('div');
+            header.className = 'modal-header border-bottom-0 pb-0';
+
+            var title = document.createElement('h5');
+            title.className = 'modal-title fw-bold mb-0 ' + (isError ? 'text-danger' : 'text-dark');
+            title.textContent = titleText;
+
+            var closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'btn-close';
+            closeBtn.setAttribute('data-bs-dismiss', 'modal');
+            closeBtn.setAttribute('aria-label', 'Close');
+
+            header.appendChild(title);
+            header.appendChild(closeBtn);
+
+            var modalBody = document.createElement('div');
+            modalBody.className = 'modal-body p-4 text-center ' + (isError ? 'text-danger' : 'text-muted');
+
+            if (!isError) {
+                var spinner = document.createElement('div');
+                spinner.className = 'spinner-border spinner-border-sm text-primary me-2';
+                spinner.setAttribute('role', 'status');
+                spinner.setAttribute('aria-hidden', 'true');
+                modalBody.appendChild(spinner);
+            }
+
+            var msgSpan = document.createElement('span');
+            msgSpan.textContent = messageText;
+            modalBody.appendChild(msgSpan);
+
+            var nodes = [header, modalBody];
+            if (isError) {
+                var footer = document.createElement('div');
+                footer.className = 'modal-footer border-top-0 pt-0 justify-content-end';
+                var footerBtn = document.createElement('button');
+                footerBtn.type = 'button';
+                footerBtn.className = 'btn btn-light rounded-pill px-4';
+                footerBtn.setAttribute('data-bs-dismiss', 'modal');
+                footerBtn.textContent = 'Close';
+                footer.appendChild(footerBtn);
+                nodes.push(footer);
+            }
+
+            bodyEl.replaceChildren.apply(bodyEl, nodes);
+        }
+
         document.body.addEventListener('htmx:responseError', function(evt) {
             if (evt.detail.xhr && (evt.detail.xhr.status === 401 || evt.detail.xhr.status === 403)) {
                 evt.detail.shouldSwap = false;
                 window.location.href = '/login/?session_expired=1';
+                return;
+            }
+            if (evt.detail && evt.detail.target && evt.detail.target.id === 'modal-content-body') {
+                renderModalFallbackState(
+                    'Unable to Load Dialog',
+                    'Could not load dialog content right now. Please close and try again.',
+                    true
+                );
             }
         });
+
+        document.body.addEventListener('htmx:sendError', function(evt) {
+            if (evt.detail && evt.detail.target && evt.detail.target.id === 'modal-content-body') {
+                renderModalFallbackState(
+                    'Unable to Load Dialog',
+                    'Network error while loading dialog content. Please close and try again.',
+                    true
+                );
+            }
+        });
+
+        var globalModalEl = document.getElementById('modal-container');
+        if (globalModalEl) {
+            globalModalEl.addEventListener('hidden.bs.modal', function() {
+                renderModalFallbackState('Loading...', 'Loading dialog content...', false);
+            });
+        }
 
         // Track logout clicks to cleanly bypass intro video on landing page
         document.addEventListener('click', function(e) {

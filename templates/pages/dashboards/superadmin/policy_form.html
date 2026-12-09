@@ -4,13 +4,12 @@
             <i class="fa-solid fa-scale-balanced fs-5"></i>
         </div>
         <div>
-            <h5 class="modal-title fw-bold text-dark mb-0">{% if is_edit %}Edit Approval Policy: {{ policy.name }}{%
-                else %}Create Enterprise Approval Policy{% endif %}</h5>
+            <h5 class="modal-title fw-bold text-dark mb-0">{% if is_edit %}Edit Approval Policy: {{ policy.name }}{% else %}Create Enterprise Approval Policy{% endif %}</h5>
             <div class="small text-muted">Configurable multi-level routing, amount slabs, cost centers, and exception
                 escalation.</div>
         </div>
     </div>
-    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <button type="button" class="btn-close ms-2 flex-shrink-0" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
 
 <form id="policyForm"
@@ -63,8 +62,7 @@
                         {{ form.name }}
                         <div class="invalid-feedback {% if form.name.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_name-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.name.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.name.errors.0 }}</span>
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -72,8 +70,7 @@
                         {{ form.currency }}
                         <div class="invalid-feedback {% if form.currency.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_currency-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.currency.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.currency.errors.0 }}</span>
                         </div>
                     </div>
 
@@ -83,8 +80,7 @@
                         {{ form.module }}
                         <div class="invalid-feedback {% if form.module.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_module-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.module.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.module.errors.0 }}</span>
                         </div>
                     </div>
 
@@ -97,8 +93,7 @@
                         {{ form.organization }}
                         <div class="invalid-feedback {% if form.organization.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_organization-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.organization.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.organization.errors.0 }}</span>
                         </div>
                     </div>
                     {% endif %}
@@ -110,8 +105,7 @@
                         <div class="form-text small text-muted">Leave blank for All Departments (Default policy).</div>
                         <div class="invalid-feedback {% if form.department.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_department-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.department.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.department.errors.0 }}</span>
                         </div>
                     </div>
 
@@ -122,8 +116,7 @@
                         <div class="form-text small text-muted">Leave blank for All Cost Centers under department.</div>
                         <div class="invalid-feedback {% if form.cost_center.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_cost_center-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.cost_center.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.cost_center.errors.0 }}</span>
                         </div>
                     </div>
 
@@ -136,8 +129,7 @@
                         </div>
                         <div class="invalid-feedback {% if form.min_amount.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_min_amount-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.min_amount.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.min_amount.errors.0 }}</span>
                         </div>
                     </div>
 
@@ -151,8 +143,7 @@
                         <div class="form-text small text-muted">Leave blank for unlimited (no ceiling).</div>
                         <div class="invalid-feedback {% if form.max_amount.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_max_amount-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.max_amount.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.max_amount.errors.0 }}</span>
                         </div>
                     </div>
 
@@ -162,8 +153,7 @@
                         {{ form.description }}
                         <div class="invalid-feedback {% if form.description.errors %}d-block{% else %}d-none{% endif %} mt-1 small fw-semibold"
                             id="id_description-error" role="alert">
-                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{
-                                form.description.errors.0 }}</span>
+                            <i class="fa-solid fa-circle-exclamation me-1 text-danger"></i><span class="text-danger">{{ form.description.errors.0 }}</span>
                         </div>
                     </div>
 
