@@ -165,7 +165,7 @@ def test_def_001_tc_wfl_008_overspend_blocked_when_allow_overspend_false(base_se
     # Submit PR -> blocked with ValidationError when allow_overspend is False
     with pytest.raises(ValidationError) as exc_info:
         submit_purchase_requisition_service(requisition=pr, user=data["u_requester"])
-    assert "Budget overspend is not permitted" in str(exc_info.value)
+    assert "fail-closed budget policy" in str(exc_info.value) or "Budget overspend is not permitted" in str(exc_info.value)
 
     pr.refresh_from_db()
     assert pr.status == PurchaseRequisition.STATUS_DRAFT

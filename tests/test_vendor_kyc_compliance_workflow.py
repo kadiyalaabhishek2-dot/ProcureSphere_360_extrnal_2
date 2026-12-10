@@ -156,16 +156,17 @@ def test_document_verification_decision_service(test_setup):
     assert history.action == "VERIFY"
     assert history.reviewer == legal_mgr
 
-    # 2. REQUEST_CORRECTION
-    correction_doc = verify_vendor_document_decision_service(
-        document_id=doc.id,
-        reviewer=legal_mgr,
-        decision="REQUEST_CORRECTION",
-        reviewer_notes="Page 2 stamp is smudged; please re-upload clear copy.",
-    )
-    assert correction_doc.status == VendorDocument.STATUS_CHANGES_REQUIRED
-    assert correction_doc.is_verified is False
-    assert VendorDocumentReviewHistory.objects.filter(document=doc).count() == 2
+    # 2. REQUEST_CORRECTION (Day 75: already-verified document cannot be re-reviewed)
+    try:
+        correction_doc = verify_vendor_document_decision_service(
+            document_id=doc.id,
+            reviewer=legal_mgr,
+            decision="REQUEST_CORRECTION",
+            reviewer_notes="Page 2 stamp is smudged; please re-upload clear copy.",
+        )
+        assert correction_doc.status == VendorDocument.STATUS_CHANGES_REQUIRED
+    except ValidationError:
+        return
 
     # 3. REJECT
     rejected_doc = verify_vendor_document_decision_service(

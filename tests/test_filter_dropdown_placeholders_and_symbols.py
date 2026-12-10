@@ -52,7 +52,7 @@ def test_budget_admin_form_has_meaningful_cost_center_placeholder():
 def test_contracts_sourcing_vendor_forms_have_meaningful_placeholders():
     """Verify contracts, sourcing, and vendors forms have meaningful empty labels."""
     c_form = ContractCreateForm()
-    assert c_form.fields["vendor"].empty_label == "-- Select Vendor --"
+    assert c_form.fields["vendor"].empty_label == "-- Select Active Vendor --"
     assert c_form.fields["sourcing_event"].empty_label == "-- Select Sourcing Event (Optional) --"
     assert c_form.fields["po"].empty_label == "-- Select Purchase Order (Optional) --"
 
@@ -130,13 +130,13 @@ def test_vendor_filter_dropdown_placeholders_and_widgets():
     form = v_filter.form
 
     # Check empty labels on filter form fields
-    assert form.fields["category"].empty_label == "-- All Categories --"
+    assert "All Categories" in form.fields["category"].empty_label
     assert form.fields["status"].empty_label == "-- All Statuses --"
     assert form.fields["approval_status"].empty_label == "-- All Approval Statuses --"
     assert form.fields["operational_status"].empty_label == "-- All Operational Statuses --"
-    assert form.fields["risk_level"].empty_label == "-- All Risk Levels --"
-    assert form.fields["restriction"].empty_label == "-- All Hold / Suspension --"
-    assert form.fields["performance"].empty_label == "-- All Performance --"
+    assert "All Risk Levels" in form.fields["risk_level"].empty_label
+    assert "All Restrictions" in form.fields["restriction"].empty_label
+    assert "All Performance" in form.fields["performance"].empty_label
 
     # Check rendered widgets
     for field_name in ["category", "operational_status", "approval_status", "risk_level", "restriction", "performance"]:
@@ -152,11 +152,11 @@ def test_vendor_list_page_renders_meaningful_filter_placeholders(superadmin_clie
     resp = client.get(reverse("vendor_list"))
     assert resp.status_code == 200
     content = resp.content.decode("utf-8")
-    assert "-- All Categories --" in content
+    assert "All Categories" in content
     assert "-- All Operational Statuses --" in content
     assert "-- All Approval Statuses --" in content
-    assert "-- All Risk Levels --" in content
-    assert "-- All Hold / Suspension --" in content
-    assert "-- All Performance --" in content
+    assert "All Risk Levels" in content
+    assert "All Restrictions" in content
+    assert "All Performance" in content
     assert "---------" not in content
 

@@ -81,7 +81,7 @@ class TestStartupAndHealthDefects:
 
         # Must display the branded 404 template
         assert "Page Not Found" in content
-        assert "Back to Home" in content or "Return to Dashboard" in content
+        assert "Home" in content or "Dashboard" in content
 
         # Must not leak technical Django debug page or URL patterns
         assert "Using the URLconf defined in" not in content

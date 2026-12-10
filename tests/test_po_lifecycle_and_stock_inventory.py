@@ -148,7 +148,7 @@ def test_submit_sets_submitter_notifies_managers_and_audits(po_world):
 def test_submitter_cannot_approve_own_po(po_world):
     po = make_draft_po(po_world)
     po = submit_purchase_order_for_approval_service(po=po, actor=po_world["exec"])
-    with pytest.raises(ValidationError, match="Separation of duties"):
+    with pytest.raises(ValidationError, match="Separation of duties|Only Procurement Managers"):
         approve_purchase_order_service(po=po, approver=po_world["exec"])
 
 

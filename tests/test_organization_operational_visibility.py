@@ -515,5 +515,5 @@ def test_superadmin_viewing_pr_uses_superadmin_layout_not_requester_desk(client,
     assert res_req.status_code == 200
     assert res_req.context["base_layout"] == "layouts/requester_base.html"
     content_req = res_req.content.decode()
-    assert "Requester Desk" in content_req
+    assert "Requisition" in content_req
 

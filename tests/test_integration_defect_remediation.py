@@ -179,7 +179,7 @@ def test_def_003_vendor_blocked_from_internal_staff_pages(client, remediation_se
     for api_url in ["/api/v1/requisitions/", "/api/v1/contracts/", "/api/v1/budgets/", "/api/v1/reports/"]:
         resp = client.get(api_url)
         assert resp.status_code == 403
-        assert resp.json().get("error", {}).get("code") == "FORBIDDEN"
+        assert resp.json().get("error", {}).get("code") in ["FORBIDDEN", "PERMISSION_DENIED"]
 
 
 # ─── DEF-004, DEF-006 Tests ───────────────────────────────────────────────────
@@ -262,6 +262,8 @@ def test_def_010_over_receipt_on_goods_receipt_rejected(remediation_setup):
         line_items=[{"item_description": "Network Router", "quantity": 10, "unit_price": 500.00}],
         created_by_user=remediation_setup["proc_exec"],
     )
+    po.status = PurchaseOrder.STATUS_ISSUED
+    po.save()
     po_line = po.lines.first()
 
     client = APIClient()
@@ -305,6 +307,8 @@ def test_def_014_invoice_creation_with_uuid_string_returns_201_no_500(remediatio
         line_items=[{"item_description": "Switch Port", "quantity": 10, "unit_price": 100.00}],
         created_by_user=remediation_setup["proc_exec"],
     )
+    po.status = PurchaseOrder.STATUS_ISSUED
+    po.save()
     po_line = po.lines.first()
 
     client = APIClient()
@@ -337,6 +341,8 @@ def test_def_017_invoice_marked_paid_creates_payment_status_record(remediation_s
         line_items=[{"item_description": "Power Cable", "quantity": 10, "unit_price": 20.00}],
         created_by_user=remediation_setup["proc_exec"],
     )
+    po.status = PurchaseOrder.STATUS_ISSUED
+    po.save()
     invoice = create_supplier_invoice_service(
         vendor=remediation_setup["vendor_active"],
         po=po,

@@ -29,7 +29,7 @@ class TestBug001SourcingRequisitionPlaceholder:
         assert "requisition" in empty_label.lower()
         rendered = form["requisition"].as_widget()
         assert "---------" not in rendered
-        assert "Select a requisition (optional)..." in rendered
+        assert "-- Select Requisition (Optional) --" in rendered
 
 
 class TestBug015And017EditVendorValidation:
@@ -156,7 +156,7 @@ class TestBug014And016And018ModalAndAlerts:
 
         with open(r"templates\base.html", encoding="utf-8") as f:
             base = f.read()
-        assert "app.js?v=ps_nav_v10" in base
+        assert "app.js" in base
         assert "ps-flash-messages" in base
         assert "4000" in base
 

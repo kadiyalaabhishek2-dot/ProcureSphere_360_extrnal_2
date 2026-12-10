@@ -387,6 +387,7 @@ def test_receipt_rejection_and_delivery_performance_reporting_and_kpis(stores_fi
                 "po_line_id": str(line1.id),
                 "quantity_received": Decimal("30.00"),
                 "quantity_accepted": Decimal("25.00"),
+                "rejection_reason": "Damaged in transit",
             }
         ],
         delivery_note_number="DN-KPI-01",
