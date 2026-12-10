@@ -545,3 +545,103 @@ def test_perf_006_approvals_inbox_queries_bounded(perf_org_setup):
     assert (
         len(ctx.captured_queries) <= 32
     ), f"/approvals/inbox/ ran {len(ctx.captured_queries)} queries for 12 pending PRs (N+1 regression)"
+
+
+@pytest.mark.django_db
+def test_perf_n01_api_health_signed_in_executes_zero_auth_or_session_queries(perf_org_setup):
+    """Signed-in requests to /api/v1/health/ must skip session/user DB queries just like /health."""
+    client = Client()
+    client.force_login(perf_org_setup["requester"])
+
+    with CaptureQueriesContext(connection) as ctx:
+        resp = client.get("/api/v1/health/")
+    assert resp.status_code == 200
+    assert (
+        len(ctx.captured_queries) <= 1
+    ), f"Signed-in /api/v1/health/ executed {len(ctx.captured_queries)} DB queries: {ctx.captured_queries}"
+
+
+@pytest.mark.django_db
+def test_perf_n01_cached_model_backend_preloads_user_relations(perf_org_setup):
+    """CachedModelBackend.get_user must preload role/org/dept/cost_center/vendor in 1 query."""
+    from apps.accounts.backends import CachedModelBackend
+
+    backend = CachedModelBackend()
+    req = perf_org_setup["requester"]
+    with CaptureQueriesContext(connection) as ctx:
+        loaded = backend.get_user(req.pk)
+        assert loaded is not None
+        assert loaded.role_code == Role.REQUESTER
+        assert loaded.effective_organization == perf_org_setup["org"]
+    assert (
+        len(ctx.captured_queries) == 1
+    ), f"CachedModelBackend.get_user ran {len(ctx.captured_queries)} queries, expected 1"
+
+
+@pytest.mark.django_db
+def test_perf_n01_throttled_session_backend_avoids_redundant_db_writes():
+    """ThrottledCachedDBSessionStore must write to DB on create/critical keys, and skip DB on sliding _last_activity_ts."""
+    import time
+
+    from apps.core.session_backend import SessionStore
+
+    store = SessionStore()
+    store["_auth_user_id"] = "123"
+    store["_last_activity_ts"] = time.time()
+    store.save(must_create=True)
+
+    # Reload and update only _last_activity_ts within 60s -> 0 DB queries on save()
+    reloaded = SessionStore(session_key=store.session_key)
+    reloaded["_last_activity_ts"] = time.time()
+    with CaptureQueriesContext(connection) as ctx:
+        reloaded.save(must_create=False)
+    assert (
+        len(ctx.captured_queries) == 0
+    ), f"Sliding _last_activity_ts save ran {len(ctx.captured_queries)} DB queries, expected 0"
+
+    # Updating a non-sliding key must sync to DB
+    reloaded["_just_logged_in"] = True
+    with CaptureQueriesContext(connection) as ctx_crit:
+        reloaded.save(must_create=False)
+    assert len(ctx_crit.captured_queries) >= 1
+
+
+@pytest.mark.django_db
+def test_perf_n02_manager_spend_summary_and_budget_exceptions_no_n_plus_1(perf_org_setup):
+    """ManagerSpendSummaryAPIView and ManagerBudgetExceptionsAPIView must stay O(1) in query count."""
+    org = perf_org_setup["org"]
+    dept = perf_org_setup["dept"]
+    cc = perf_org_setup["cc"]
+    req_user = perf_org_setup["requester"]
+    sa = perf_org_setup["superadmin"]
+
+    for i in range(6):
+        PurchaseRequisition.objects.create(
+            pr_number=f"PR-EXC-{i:03d}",
+            title=f"Budget Review PR {i}",
+            justification="Overrun",
+            requester=req_user,
+            department=dept,
+            cost_center=cc,
+            total_amount=Decimal(str(5000 + i * 100)),
+            requested_delivery_date=date.today() + timedelta(days=7),
+            status=PurchaseRequisition.STATUS_BUDGET_REVIEW,
+        )
+
+    client = APIClient()
+    client.force_authenticate(user=sa)
+
+    with CaptureQueriesContext(connection) as ctx_spend:
+        resp_spend = client.get("/api/v1/manager/spend/summary/")
+    assert resp_spend.status_code == 200
+    assert (
+        len(ctx_spend.captured_queries) <= 4
+    ), f"/api/v1/manager/spend/summary/ ran {len(ctx_spend.captured_queries)} queries"
+
+    with CaptureQueriesContext(connection) as ctx_exc:
+        resp_exc = client.get("/api/v1/manager/budget-exceptions/")
+    assert resp_exc.status_code == 200
+    assert (
+        len(ctx_exc.captured_queries) <= 12
+    ), f"/api/v1/manager/budget-exceptions/ ran {len(ctx_exc.captured_queries)} queries for 6 overrun PRs (N+1)"
+

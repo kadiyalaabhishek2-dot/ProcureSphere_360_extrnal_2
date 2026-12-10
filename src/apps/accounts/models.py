@@ -264,3 +264,14 @@ class User(AbstractUser):
         if hasattr(self, "_effective_org_fallback_cache"):
             delattr(self, "_effective_org_fallback_cache")
         super().save(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete(f"ps360:auth_user:{self.id}")
+
+    def delete(self, *args, **kwargs):
+        user_id = self.id
+        res = super().delete(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete(f"ps360:auth_user:{user_id}")
+        return res

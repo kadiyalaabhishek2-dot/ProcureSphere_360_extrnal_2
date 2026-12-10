@@ -131,7 +131,7 @@ MIDDLEWARE = [
 
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesBackend",
-    "django.contrib.auth.backends.ModelBackend",
+    "apps.accounts.backends.CachedModelBackend",
 ]
 
 
@@ -350,7 +350,7 @@ if os.environ.get("REDIS_URL", "").strip() and not _is_test_env:
             "OPTIONS": _redis_cache_options,
         }
     }
-    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+    SESSION_ENGINE = "apps.core.session_backend"
 
 CELERY_ACCEPT_CONTENT = ["json"]
 

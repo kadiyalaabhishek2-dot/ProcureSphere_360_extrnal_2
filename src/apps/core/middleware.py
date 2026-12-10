@@ -9,6 +9,7 @@ _request_context = threading.local()
 _STATELESS_EXEMPT_PREFIXES = (
     "/health",
     "/readyz",
+    "/api/v1/health",
     "/static/",
     "/favicon.ico",
     "/robots.txt",
