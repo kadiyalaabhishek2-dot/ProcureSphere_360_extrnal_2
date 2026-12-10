@@ -67,7 +67,7 @@ def test_login_redirects_to_respective_dashboard_slug(client):
         (Role.FINANCE_AP, "/finance/"),
         (Role.STORES_RECEIVER, "/stores/"),
         (Role.LEGAL_MGR, "/legal/"),
-        (Role.AUDITOR, "/audit/dashboard/"),
+        (Role.AUDITOR, "/audit/"),
         (Role.SUPER_ADMIN, "/superadmin/"),
         (Role.VENDOR_USER, "/vendor/"),
     ]

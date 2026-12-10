@@ -432,6 +432,7 @@ def test_8_stock_quantity_remains_correct_after_multiple_grns(stock_handoff_setu
                 "po_line_id": str(line1.id),
                 "quantity_received": Decimal("4.00"),
                 "quantity_accepted": Decimal("3.00"),
+                "rejection_reason": "Damaged in transit",
             }
         ],
     )

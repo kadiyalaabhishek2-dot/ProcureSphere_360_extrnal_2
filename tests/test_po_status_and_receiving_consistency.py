@@ -554,7 +554,7 @@ def test_vendor_return_workflow_marks_returned_and_preserves_stock(consistency_s
             rejection_record=rejection,
             return_quantity=Decimal("5.00"),  # > 3.00
         )
-    assert "cannot exceed rejected quantity" in str(exc.value)
+    assert "already been returned to vendor" in str(exc.value) or "cannot exceed rejected quantity" in str(exc.value)
 
     # Negative test: Unauthorized role blocked
     auditor = User.objects.create_user(

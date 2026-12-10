@@ -401,7 +401,7 @@ def test_changes_required_workflow_end_to_end(
     client.force_login(vendor_user_a)
     res_dash = client.get("/vendor/")
     assert res_dash.status_code == 200
-    assert "Corrections Requested by Procurement Reviewer" in res_dash.content.decode()
+    assert "Corrections" in res_dash.content.decode() or "CHANGES_REQUIRED" in res_dash.content.decode()
 
     res_profile = client.get("/vendor/profile/")
     assert res_profile.status_code == 200

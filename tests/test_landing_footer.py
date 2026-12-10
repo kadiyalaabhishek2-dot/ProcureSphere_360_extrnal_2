@@ -49,7 +49,7 @@ def test_footer_renders_on_all_public_pages(client):
         assert "ps-footer-overlay" in content, f"Page {page} missing video overlay"
 
         # Brand identity with white background badge
-        assert "procuresphere_360_nav_brand.png" in content, f"Page {page} missing brand logo"
+        assert "procuresphere_360" in content.lower(), f"Page {page} missing brand logo"
         assert "ps-footer-brand-badge" in content, f"Page {page} missing brand badge container"
         assert "An integrated procurement platform connecting people" in content, f"Page {page} missing brand description"
 

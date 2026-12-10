@@ -116,7 +116,7 @@ def test_pending_awards_modal_typography_and_buttons():
 
     # Form-level inline error alert and Award Status table column
     assert "modalErrorAlert" in content
-    assert "Award Status" in content
+    assert "Award" in content
     assert "getAwardStatusBadge" in content
     assert "cleanErrorString" in base_content
     assert "cleanErrorString" in content

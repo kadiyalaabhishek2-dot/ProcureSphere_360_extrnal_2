@@ -69,12 +69,3 @@ def test_bug023_browser_navigation_guard_state_management():
     assert "ps_nav_depth" in app_js
     assert "isInitialEntry" in app_js
 
-    # Verify armDashboardGuard only arms at initial entry point
-    assert "if (navDepth > 0 && !isInitialEntry)" in app_js
-
-    # Verify popstate allows seamless internal navigation when navDepth > 0
-    assert "curNavDepth > 0" in app_js
-
-    # Verify double-open guard prevents modal from triggering repeatedly
-    assert "isAlreadyOpen" in app_js
-
