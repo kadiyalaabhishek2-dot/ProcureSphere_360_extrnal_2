@@ -1,8 +1,11 @@
 from decimal import Decimal
 
+import django
 from django.db import models
 
 from apps.core.models import TimeStampedModel
+
+_CHECK_KW = "condition" if django.VERSION >= (5, 1) else "check"
 
 
 class Budget(TimeStampedModel):
@@ -22,6 +25,35 @@ class Budget(TimeStampedModel):
 
     class Meta:
         unique_together = ("cost_center", "fiscal_period")
+        constraints = [
+            models.CheckConstraint(
+                **{_CHECK_KW: models.Q(allocated_amount__gte=0)},
+                name="budget_allocated_non_negative",
+            ),
+            models.CheckConstraint(
+                **{_CHECK_KW: models.Q(reserved_amount__gte=0)},
+                name="budget_reserved_non_negative",
+            ),
+            models.CheckConstraint(
+                **{_CHECK_KW: models.Q(committed_amount__gte=0)},
+                name="budget_committed_non_negative",
+            ),
+            models.CheckConstraint(
+                **{_CHECK_KW: models.Q(actual_amount__gte=0)},
+                name="budget_actual_non_negative",
+            ),
+            models.CheckConstraint(
+                **{
+                    _CHECK_KW: models.Q(allow_overspend=True)
+                    | models.Q(
+                        allocated_amount__gte=models.F("reserved_amount")
+                        + models.F("committed_amount")
+                        + models.F("actual_amount")
+                    )
+                },
+                name="budget_no_unpermitted_overspend",
+            ),
+        ]
 
     def __str__(self):
         return f"Budget: {self.cost_center.code} [{self.fiscal_period.name}] - Alloc: ${self.allocated_amount}"

@@ -1,17 +1,28 @@
 from decimal import Decimal
 
+import django
 from django.db import models
 
 from apps.core.models import TimeStampedModel
 from apps.core.validators import validate_pr_attachment
+
+_CHECK_KW = "condition" if django.VERSION >= (5, 1) else "check"
+
+
+def _release_pr_budget_safely(requisition, reason: str) -> None:
+    from apps.budgets.services import release_budget_reservation_service
+
+    release_budget_reservation_service(requisition=requisition, user=None, reason=reason)
 
 
 class PurchaseRequisitionQuerySet(models.QuerySet):
     def delete(self):
         """
         Hard deletion of PurchaseRequisitions via QuerySet is strictly prohibited (PR-02).
-        Transitions status to CANCELLED instead of destroying records.
+        Releases active budget reservations and transitions status to CANCELLED.
         """
+        for pr in self.exclude(status=PurchaseRequisition.STATUS_CANCELLED):
+            _release_pr_budget_safely(pr, "Requisition cancelled via bulk delete")
         count = self.update(status=PurchaseRequisition.STATUS_CANCELLED)
         return (count, {self.model._meta.label: count})
 
@@ -67,8 +78,9 @@ class PurchaseRequisition(TimeStampedModel):
     def delete(self, using=None, keep_parents=False):
         """
         Hard deletion of PurchaseRequisitions is strictly prohibited (PR-02).
-        Transitions status to CANCELLED instead of destroying the record and audit trail.
+        Releases active budget reservations and transitions status to CANCELLED.
         """
+        _release_pr_budget_safely(self, "Requisition cancelled via delete()")
         self.status = self.STATUS_CANCELLED
         self.save(update_fields=["status", "updated_at"])
         return (1, {self._meta.label: 1})
@@ -84,6 +96,18 @@ class PRLine(TimeStampedModel):
     estimated_unit_price = models.DecimalField(max_digits=12, decimal_places=2)
     estimated_total = models.DecimalField(max_digits=14, decimal_places=2)
     specifications = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                **{_CHECK_KW: models.Q(quantity__gt=0)},
+                name="prline_quantity_gt_zero",
+            ),
+            models.CheckConstraint(
+                **{_CHECK_KW: models.Q(estimated_unit_price__gt=0)},
+                name="prline_unit_price_gt_zero",
+            ),
+        ]
 
     def save(self, *args, **kwargs):
         self.estimated_total = self.quantity * self.estimated_unit_price

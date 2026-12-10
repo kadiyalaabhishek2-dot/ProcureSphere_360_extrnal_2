@@ -104,7 +104,7 @@ class AuditLog(models.Model):
     new_state = models.JSONField(null=True, blank=True)
 
     ip_address = models.GenericIPAddressField(null=True, blank=True)
-    request_id = models.CharField(max_length=100, blank=True, db_index=True)
+    request_id = models.CharField(max_length=100, blank=True)
     user_agent = models.TextField(blank=True)
 
     class Meta:

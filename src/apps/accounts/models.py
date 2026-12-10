@@ -2,6 +2,7 @@ import uuid
 
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class Role(models.Model):
@@ -87,7 +88,7 @@ class UserManager(BaseUserManager):
 
             raise ValueError("The Email field must be set")
 
-        email = self.normalize_email(email)
+        email = self.normalize_email(email).strip().lower()
 
         user = self.model(email=email, username=email, **extra_fields)
 
@@ -176,6 +177,11 @@ class User(AbstractUser):
 
     REQUIRED_FIELDS = []
 
+    class Meta(AbstractUser.Meta):
+        constraints = [
+            models.UniqueConstraint(Lower("email"), name="accounts_user_email_ci_uniq"),
+        ]
+
     def __str__(self):
 
         return f"{self.email} [{self.role.code if self.role else 'NO_ROLE'}]"
@@ -238,6 +244,11 @@ class User(AbstractUser):
         return resolved
 
     def save(self, *args, **kwargs):
+        if self.email:
+            normalized_email = self.email.strip().lower()
+            if self.username and self.username.lower() == normalized_email:
+                self.username = normalized_email
+            self.email = normalized_email
         # Platform Admin (is_superuser=True with NO organization) is the only account allowed staff/superuser access.
         # All organization-scoped users (including Organization Super Admins) must NEVER be staff or superuser.
         if (

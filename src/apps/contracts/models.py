@@ -1,8 +1,12 @@
 from decimal import Decimal
 
+import django
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.core.models import TimeStampedModel
+
+_CHECK_KW = "condition" if django.VERSION >= (5, 1) else "check"
 
 
 class Contract(TimeStampedModel):
@@ -58,6 +62,19 @@ class Contract(TimeStampedModel):
     contract_owner = models.ForeignKey(
         "accounts.User", on_delete=models.PROTECT, related_name="owned_contracts"
     )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                **{_CHECK_KW: models.Q(end_date__gt=models.F("start_date"))},
+                name="contract_end_after_start",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.start_date and self.end_date and self.end_date <= self.start_date:
+            raise ValidationError({"end_date": "Contract end date must be strictly after start date."})
 
     def __str__(self):
         return f"{self.contract_number} V{self.version} - {self.title} [{self.status}]"

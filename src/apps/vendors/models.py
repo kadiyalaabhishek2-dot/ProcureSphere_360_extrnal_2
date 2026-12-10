@@ -2,6 +2,7 @@ import re
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Lower
 
 from apps.core.models import TimeStampedModel
 from apps.core.validators import (
@@ -66,7 +67,7 @@ class Vendor(TimeStampedModel):
         help_text="Organization to which this vendor belongs",
     )
     status = models.CharField(
-        max_length=50, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True
+        max_length=50, choices=STATUS_CHOICES, default=STATUS_DRAFT
     )
 
     # Banking details
@@ -131,6 +132,8 @@ class Vendor(TimeStampedModel):
             validate_pan_gstin_consistency(self.pan_number, self.gstin)
 
     def save(self, *args, **kwargs):
+        if self.email:
+            self.email = self.email.strip().lower()
         if self.pan_number:
             self.pan_number = normalize_tax_identifier(self.pan_number)
         if self.gstin:
@@ -139,6 +142,13 @@ class Vendor(TimeStampedModel):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("email"),
+                condition=~models.Q(status="REJECTED") & ~models.Q(email=""),
+                name="vendor_non_rejected_email_ci_uniq",
+            ),
+        ]
         indexes = [
             models.Index(fields=["status"], name="vendor_st_idx"),
             models.Index(fields=["status", "-updated_at"], name="vendor_st_upd_idx"),
@@ -357,7 +367,7 @@ class VendorRiskRecord(TimeStampedModel):
     ]
 
     risk_level = models.CharField(
-        max_length=20, choices=RISK_CHOICES, default=RISK_LEVEL_LOW, db_index=True
+        max_length=20, choices=RISK_CHOICES, default=RISK_LEVEL_LOW
     )
     risk_flags = models.JSONField(default=list, blank=True)
     assessment_notes = models.TextField()
