@@ -3,6 +3,7 @@ import json
 import uuid
 from typing import Any, Dict, List, Optional
 
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
@@ -1234,6 +1235,8 @@ def export_auditor_data_service(  # noqa: C901
                     "Request ID": log.get("request_id") or "",
                 }
             )
+    else:
+        raise ValidationError(f"Unsupported export type '{export_type}'.")
 
     # Render CSV / JSON
     # Render CSV / XLSX / JSON

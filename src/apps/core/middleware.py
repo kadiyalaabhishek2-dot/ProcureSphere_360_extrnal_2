@@ -155,22 +155,55 @@ class SecurityHeadersMiddleware:
     Content-Security-Policy, Strict-Transport-Security, Permissions-Policy.
     """
 
+    _SWAGGER_DOCS_PREFIXES = (
+        "/api/docs",
+        "/api/v1/docs",
+        "/api/v1/schema",
+    )
+
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
         response = self.get_response(request)
+        is_https = request.is_secure() or request.headers.get("X-Forwarded-Proto") == "https"
         if "Content-Security-Policy" not in response:
-            response["Content-Security-Policy"] = (
-                "default-src 'self'; "
-                "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; "
-                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
-                "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net data:; "
-                "img-src 'self' data: https:; "
-                "media-src 'self'; "
-                "connect-src 'self' https://cdn.jsdelivr.net https://unpkg.com;"
-            )
-        if request.is_secure() and "Strict-Transport-Security" not in response:
+            xfo = (response.get("X-Frame-Options") or "").strip().upper()
+            frame_ancestors = "'self'" if xfo == "SAMEORIGIN" else "'none'"
+            is_swagger_docs = request.path.startswith(self._SWAGGER_DOCS_PREFIXES)
+            if is_swagger_docs:
+                # Swagger UI (drf-spectacular) loads swagger-ui-dist from cdn.jsdelivr.net
+                # TODO(security): Remove 'unsafe-inline' and CDN allowance if swagger-ui-dist is self-hosted.
+                response["Content-Security-Policy"] = (
+                    "default-src 'self'; "
+                    "base-uri 'self'; "
+                    "form-action 'self'; "
+                    f"frame-ancestors {frame_ancestors}; "
+                    "object-src 'none'; "
+                    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+                    "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com data:; "
+                    "img-src 'self' data: https://cdn.jsdelivr.net; "
+                    "media-src 'self'; "
+                    "connect-src 'self';"
+                )
+            else:
+                # TODO(security): Remove 'unsafe-inline' from script-src/style-src once legacy inline
+                # <script> blocks, on* attributes, and inline style attributes are migrated to nonces/classes.
+                response["Content-Security-Policy"] = (
+                    "default-src 'self'; "
+                    "base-uri 'self'; "
+                    "form-action 'self'; "
+                    f"frame-ancestors {frame_ancestors}; "
+                    "object-src 'none'; "
+                    "script-src 'self' 'unsafe-inline'; "
+                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                    "font-src 'self' https://fonts.gstatic.com data:; "
+                    "img-src 'self' data: blob:; "
+                    "media-src 'self'; "
+                    "connect-src 'self';"
+                )
+        if is_https and "Strict-Transport-Security" not in response:
             response["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if "Permissions-Policy" not in response:
             response["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
@@ -186,10 +219,10 @@ class SecurityHeadersMiddleware:
             response["Pragma"] = "no-cache"
             response["Expires"] = "0"
 
-        # Enforce secure cookies on HTTPS/TLS reverse proxies (DEF-007)
-        if request.is_secure() or request.headers.get("X-Forwarded-Proto") == "https":
-            if "sessionid" in response.cookies:
-                response.cookies["sessionid"]["secure"] = True
+        # Enforce Secure flag on sessionid, csrftoken, and all response cookies on HTTPS/TLS proxies
+        if is_https and response.cookies:
+            for cookie in response.cookies.values():
+                cookie["secure"] = True
 
         # Prevent browser back/forward cache (bfcache) from restoring sensitive authenticated dashboards
         if not is_stateless_path and user and user.is_authenticated:

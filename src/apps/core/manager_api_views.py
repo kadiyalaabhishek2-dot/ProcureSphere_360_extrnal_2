@@ -2263,6 +2263,35 @@ class ManagerApprovalsAPIView(APIView):
                 for b in b_qs:
                     active_budgets.setdefault(b.cost_center_id, b)
 
+            from django.db.models import Count
+
+            from apps.approvals.models import ApprovalAction, ApprovalPolicy
+            from apps.approvals.services import evaluate_approval_chain
+
+            pr_ids = [p.id for p in pr_list]
+            approve_counts = {}
+            user_approved_ids = set()
+            if pr_ids:
+                approve_counts = dict(
+                    ApprovalAction.objects.filter(
+                        target_model_name="PurchaseRequisition",
+                        target_object_id__in=pr_ids,
+                        action=ApprovalAction.ACTION_APPROVE,
+                    )
+                    .values_list("target_object_id")
+                    .annotate(c=Count("id"))
+                )
+                if request.user.is_authenticated:
+                    user_approved_ids = set(
+                        ApprovalAction.objects.filter(
+                            target_model_name="PurchaseRequisition",
+                            target_object_id__in=pr_ids,
+                            action=ApprovalAction.ACTION_APPROVE,
+                            actor=request.user,
+                        ).values_list("target_object_id", flat=True)
+                    )
+
+            chain_cache = {}
             for pr in pr_list:
                 is_out_of_budget = check_pr_out_of_budget(pr, active_budgets)
                 pr_tot = pr.total_amount or Decimal("0.00")
@@ -2275,8 +2304,59 @@ class ManagerApprovalsAPIView(APIView):
                 if not req_name and pr.requester:
                     req_name = pr.requester.email or "Requester"
 
-                can_approve_pr = True
-                can_reject_pr = True
+                if is_out_of_budget or pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW:
+                    can_approve_pr = False
+                    can_reject_pr = True
+                elif pr.status in [
+                    PurchaseRequisition.STATUS_SUBMITTED,
+                    PurchaseRequisition.STATUS_MANAGER_REVIEW,
+                ]:
+                    if request.user.is_superuser:
+                        can_approve_pr = True
+                    elif pr.id in user_approved_ids or pr.requester_id == request.user.id:
+                        can_approve_pr = False
+                    else:
+                        pr_org = (
+                            getattr(getattr(pr, "department", None), "organization", None)
+                            or getattr(
+                                getattr(getattr(pr, "cost_center", None), "department", None),
+                                "organization",
+                                None,
+                            )
+                            or getattr(pr.requester, "effective_organization", None)
+                        )
+                        ckey = (
+                            pr.department_id,
+                            pr.cost_center_id,
+                            str(pr_tot),
+                            pr_org.id if pr_org else None,
+                        )
+                        if ckey not in chain_cache:
+                            chain_cache[ckey] = evaluate_approval_chain(
+                                module=ApprovalPolicy.MODULE_PR,
+                                amount=pr_tot,
+                                department=pr.department,
+                                cost_center=pr.cost_center,
+                                organization=pr_org,
+                            )
+                        chain = chain_cache[ckey]
+                        step_idx = approve_counts.get(pr.id, 0)
+                        if chain and step_idx < len(chain):
+                            step_info = chain[step_idx]
+                            req_role_code = getattr(step_info.get("approver_role"), "code", None)
+                            spec_app = step_info.get("specific_approver")
+                            eff_app = step_info.get("effective_approver")
+                            can_approve_pr = bool(
+                                spec_app == request.user
+                                or eff_app == request.user
+                                or (not spec_app and req_role_code == Role.PROC_MGR)
+                            )
+                        else:
+                            can_approve_pr = False
+                    can_reject_pr = can_approve_pr
+                else:
+                    can_approve_pr = False
+                    can_reject_pr = False
 
                 items.append(
                     {
@@ -2520,7 +2600,17 @@ class ManagerApprovalActionAPIView(APIView):
     Executes approval or rejection governance action on PR, PO, or PO Amendment.
     """
 
+    http_method_names = ["post", "options", "head"]
     permission_classes = [IsAuthenticated, IsProcurementManager]
+
+    def check_permissions(self, request):
+        # Enforce authentication first so anonymous probes stay 403 NOT_AUTHENTICATED;
+        # enforce supported HTTP methods before role checks so authenticated wrong-method calls return 405.
+        if not IsAuthenticated().has_permission(request, self):
+            self.permission_denied(request)
+        if request.method.lower() not in self.http_method_names:
+            self.http_method_not_allowed(request)
+        super().check_permissions(request)
 
     def post(self, request):
         item_type = str(request.data.get("item_type", "")).strip().upper() or "PR"
@@ -2584,6 +2674,16 @@ class ManagerApprovalActionAPIView(APIView):
 
                 try:
                     if action == "APPROVE":
+                        if (
+                            pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW
+                            and not request.user.is_superuser
+                        ):
+                            return Response(
+                                {
+                                    "error": "Permission Denied: Procurement Managers cannot approve out-of-budget requisitions."
+                                },
+                                status=status.HTTP_403_FORBIDDEN,
+                            )
                         updated_pr = approve_purchase_requisition_service(
                             requisition=pr,
                             approver=request.user,

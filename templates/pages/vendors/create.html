@@ -14,7 +14,13 @@
         </div>
 
         {% include 'partials/messages.html' %}
-        {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% if form.errors or form.non_field_errors %}
+        <div class="alert alert-danger small" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Please correct the highlighted errors before submitting.
+            {% if form.non_field_errors %} {{ form.non_field_errors|join:" " }}{% endif %}
+        </div>
+        {% endif %}
 
         <form method="post" class="glass-card p-4 shadow-sm" novalidate>
             {% csrf_token %}
@@ -37,6 +43,15 @@
                                {% if field.name == 'legal_name' %}placeholder="e.g. Acme Corporation Ltd"{% endif %}
                                {% if field.name == 'trade_name' %}placeholder="e.g. Acme Solutions (trading name)"{% endif %}
                                {% if field.name == 'registration_number' %}placeholder="e.g. CIN U12345MH2020PTC123456"{% endif %}>
+                        {% endif %}
+                        {% if field.name == 'legal_name' %}
+                            <div class="form-text small text-muted">Use official company name with letters, numbers, spaces, and <code>. &amp; , ' - / ( )</code> (avoid underscores <code>_</code> and mixed letter-digit tokens).</div>
+                        {% elif field.name == 'tax_identification_number' %}
+                            <div class="form-text small text-muted">Accepted formats: <code>TAX-12345678</code>, US EIN (<code>12-3456789</code>), PAN (<code>ABCDE1234F</code>), or GSTIN (<code>29ABCDE1234F1Z5</code>).</div>
+                        {% elif field.name == 'pan_number' %}
+                            <div class="form-text small text-muted">10 characters: 5 letters + 4 digits + 1 letter (e.g. <code>ABCDE1234F</code>).</div>
+                        {% elif field.name == 'gstin' %}
+                            <div class="form-text small text-muted">15 characters encoding embedded PAN (e.g. <code>29ABCDE1234F1Z5</code>).</div>
                         {% endif %}
                         {% for e in field.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
                     </div>

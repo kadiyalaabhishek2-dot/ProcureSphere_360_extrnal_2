@@ -916,9 +916,19 @@ def detail_view(request, pk):
     if user_has_acted and not user.is_superuser:
         can_reject = False
     elif role_code in [Role.PROC_MGR, "PROC_MGR"] and not user.is_superuser:
-        can_approve = False
+        # Procurement Manager approves Step 2 when explicitly designated by the active
+        # approval policy and the requisition is within budget; out-of-budget / BUDGET_REVIEW
+        # or non-designated steps remain oversight/reject-only.
+        if (
+            is_budget_exceeded
+            or pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW
+            or pr.requester_id == user.id
+        ):
+            can_approve = False
         can_reject = bool(
-            is_budget_exceeded or pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW
+            can_approve
+            or is_budget_exceeded
+            or pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW
         )
     elif pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW and (
         role_code in [Role.FINANCE_AP, Role.SUPER_ADMIN] or user.is_superuser
@@ -1055,11 +1065,68 @@ def approve_view(request, pk):
             return redirect("requisition_detail", pk=pr.pk)
 
         if role_code in [Role.PROC_MGR, "PROC_MGR"] and not user.is_superuser:
-            messages.error(
-                request,
-                "Permission Denied: Procurement Managers maintain approval oversight only and do not have authority to approve Purchase Requisitions.",
+            from apps.approvals.models import ApprovalAction, ApprovalPolicy
+            from apps.approvals.services import evaluate_approval_chain
+            from apps.budgets.models import Budget
+
+            pr_org = (
+                getattr(getattr(pr, "department", None), "organization", None)
+                or getattr(
+                    getattr(getattr(pr, "cost_center", None), "department", None),
+                    "organization",
+                    None,
+                )
+                or getattr(pr.requester, "effective_organization", None)
+                or getattr(pr.requester, "organization", None)
             )
-            return redirect("requisition_detail", pk=pr.pk)
+            chain = evaluate_approval_chain(
+                module=ApprovalPolicy.MODULE_PR,
+                amount=pr.total_amount,
+                department=pr.department,
+                cost_center=pr.cost_center,
+                organization=pr_org,
+            )
+            existing_count = ApprovalAction.objects.filter(
+                target_object_id=str(pr.id),
+                target_model_name="PurchaseRequisition",
+                action=ApprovalAction.ACTION_APPROVE,
+            ).count()
+            step_info = chain[existing_count] if chain and existing_count < len(chain) else None
+            available_budget = None
+            if pr.cost_center:
+                active_budget = (
+                    Budget.objects.filter(
+                        cost_center=pr.cost_center, fiscal_period__is_closed=False
+                    )
+                    .order_by("-fiscal_period__start_date")
+                    .first()
+                )
+                if active_budget is not None:
+                    available_budget = active_budget.available_amount
+            is_budget_exceeded = bool(
+                pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW
+                or (
+                    available_budget is not None
+                    and (available_budget <= Decimal("0.00") or pr.total_amount > available_budget)
+                )
+            )
+            is_proc_mgr_designated = bool(
+                pr.status
+                in [PurchaseRequisition.STATUS_SUBMITTED, PurchaseRequisition.STATUS_MANAGER_REVIEW]
+                and not is_budget_exceeded
+                and step_info
+                and (
+                    getattr(step_info.get("approver_role"), "code", None) == Role.PROC_MGR
+                    or step_info.get("specific_approver") == user
+                    or step_info.get("effective_approver") == user
+                )
+            )
+            if not is_proc_mgr_designated:
+                messages.error(
+                    request,
+                    "Permission Denied: Procurement Managers maintain approval oversight only and do not have authority to approve Purchase Requisitions.",
+                )
+                return redirect("requisition_detail", pk=pr.pk)
 
         if pr.status == PurchaseRequisition.STATUS_BUDGET_REVIEW and not (
             user.is_superuser or role_code in [Role.FINANCE_AP, Role.SUPER_ADMIN]
@@ -1074,7 +1141,7 @@ def approve_view(request, pk):
             PurchaseRequisition.STATUS_SUBMITTED,
         ] and not (
             user.is_superuser
-            or role_code in [Role.DEPT_APPROVER, Role.FINANCE_AP, Role.SUPER_ADMIN]
+            or role_code in [Role.DEPT_APPROVER, Role.PROC_MGR, Role.FINANCE_AP, Role.SUPER_ADMIN]
         ):
             messages.error(
                 request,

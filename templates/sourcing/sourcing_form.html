@@ -21,7 +21,13 @@
             <a href="{% if event %}{% url 'sourcing_detail' event.id %}{% else %}{% url 'sourcing_list' %}{% endif %}" class="btn btn-outline-secondary rounded-pill px-3"><i class="fa-solid fa-arrow-left me-1"></i>Back</a>
         </div>
 
-        {% if form.non_field_errors %}<div class="alert alert-danger small">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+        {% if form.errors or form.non_field_errors %}
+        <div class="alert alert-danger small" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Please correct the highlighted errors before submitting.
+            {% for e in form.non_field_errors %}<div class="mt-1">{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
 
         <form method="post" class="glass-card p-4 p-md-5 shadow-sm" novalidate>
             {% csrf_token %}
@@ -75,29 +81,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var nowIso = getNowLocalIso();
     startInput.min = nowIso;
-    if (startInput.value && startInput.value < nowIso) {
-        startInput.value = nowIso;
-    }
     if (endInput) {
-        var minEnd = startInput.value || nowIso;
-        endInput.min = minEnd;
-        if (endInput.value && endInput.value <= minEnd) {
-            endInput.value = '';
-        }
+        endInput.min = startInput.value || nowIso;
     }
 
     function checkStart() {
         var curNow = getNowLocalIso();
         startInput.min = curNow;
-        if (startInput.value && startInput.value < curNow) {
-            startInput.value = curNow;
-        }
         if (endInput) {
-            var minAllowed = startInput.value || curNow;
-            endInput.min = minAllowed;
-            if (endInput.value && endInput.value <= minAllowed) {
-                endInput.value = '';
-            }
+            endInput.min = startInput.value || curNow;
         }
     }
 
@@ -107,10 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (endInput) {
         function checkEnd() {
             var curNow = getNowLocalIso();
-            var minAllowed = startInput.value || curNow;
-            if (endInput.value && endInput.value < minAllowed) {
-                endInput.value = minAllowed;
-            }
+            endInput.min = startInput.value || curNow;
         }
         endInput.addEventListener('input', checkEnd);
         endInput.addEventListener('change', checkEnd);

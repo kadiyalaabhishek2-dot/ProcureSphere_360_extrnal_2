@@ -135,8 +135,17 @@ class ContractCreateForm(forms.ModelForm):
         end_date = cleaned_data.get("end_date")
 
         if start_date and end_date and end_date < start_date:
-            raise forms.ValidationError("Contract end date cannot be earlier than start date.")
+            self.add_error("end_date", "Contract end date cannot be earlier than start date.")
         return cleaned_data
+
+    def full_clean(self):
+        super().full_clean()
+        if self.is_bound and self.errors:
+            for name in self.errors:
+                if name in self.fields:
+                    existing = self.fields[name].widget.attrs.get("class", "")
+                    if "is-invalid" not in existing:
+                        self.fields[name].widget.attrs["class"] = f"{existing} is-invalid".strip()
 
 
 class ContractAmendmentForm(forms.Form):
@@ -176,8 +185,17 @@ class ContractAmendmentForm(forms.Form):
         start_date = cleaned_data.get("start_date")
         end_date = cleaned_data.get("end_date")
         if start_date and end_date and end_date < start_date:
-            raise forms.ValidationError("Contract end date cannot be earlier than start date.")
+            self.add_error("end_date", "Contract end date cannot be earlier than start date.")
         return cleaned_data
+
+    def full_clean(self):
+        super().full_clean()
+        if self.is_bound and self.errors:
+            for name in self.errors:
+                if name in self.fields:
+                    existing = self.fields[name].widget.attrs.get("class", "")
+                    if "is-invalid" not in existing:
+                        self.fields[name].widget.attrs["class"] = f"{existing} is-invalid".strip()
 
 
 class ContractMilestoneForm(forms.ModelForm):

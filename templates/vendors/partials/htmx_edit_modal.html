@@ -20,6 +20,7 @@
         {% endif %}
 
         <form id="vendor-edit-form"
+              method="post"
               hx-post="{% url 'vendor_edit' vendor.id %}"
               hx-target="#vendorEditModal"
               hx-swap="outerHTML"

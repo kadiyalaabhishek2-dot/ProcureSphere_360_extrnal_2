@@ -13,6 +13,7 @@
 </div>
 
 <form id="policyForm"
+    method="post"
     hx-post="{% if is_edit %}/superadmin/policies/{{ form.instance.pk }}/edit/{% else %}/superadmin/policies/create/{% endif %}"
     hx-target="#modal-content-body" hx-swap="innerHTML" class="bg-white rounded-bottom-4" novalidate>
     {% csrf_token %}

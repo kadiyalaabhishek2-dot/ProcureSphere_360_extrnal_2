@@ -91,6 +91,8 @@ function resetContactForm() {
   var csrfToken = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
   document.getElementById('contact-form-wrapper').innerHTML = `
     <form class="rfp-form" id="contact-form"
+      method="post"
+      action="/htmx/contact/"
       hx-post="/htmx/contact/"
       hx-target="#contact-form-wrapper"
       hx-swap="innerHTML"

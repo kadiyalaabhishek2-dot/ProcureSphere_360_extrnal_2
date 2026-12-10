@@ -1061,6 +1061,9 @@ def submit_purchase_order_for_approval_service(*, po: PurchaseOrder, actor: User
             f"Cannot submit PO in status '{po.status}' for approval. Must be DRAFT."
         )
 
+    if not po.lines.exists():
+        raise ValidationError("Cannot submit a Purchase Order without line items for approval.")
+
     previous_status = po.status
     po.status = PurchaseOrder.STATUS_APPROVAL
     po.submitted_by = actor

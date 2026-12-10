@@ -392,12 +392,21 @@ class ApprovalActionViewSet(viewsets.ReadOnlyModelViewSet):
         role_code = getattr(user, "role_code", None) or (
             user.role.code if getattr(user, "role", None) else None
         )
-        if role_code in [Role.REQUESTER, Role.VENDOR_USER, Role.AUDITOR, Role.STORES_RECEIVER]:
+        if role_code not in [
+            Role.SUPER_ADMIN,
+            Role.DEPT_APPROVER,
+            Role.PROC_MGR,
+            Role.FINANCE_AP,
+            "SUPER_ADMIN",
+            "DEPT_APPROVER",
+            "PROC_MGR",
+            "FINANCE_AP",
+        ]:
             return Response(
                 {
                     "error": {
                         "code": "PERMISSION_DENIED",
-                        "message": "Only authorized approvers can approve or reject approval actions.",
+                        "message": "Only authorized approvers can act on approval actions.",
                     }
                 },
                 status=status.HTTP_403_FORBIDDEN,
@@ -578,6 +587,10 @@ class ApprovalActionViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="comment")
     def comment(self, request, pk=None):
+        denied_response = self._check_approver_authorization(request)
+        if denied_response:
+            return denied_response
+
         action_obj = self.get_object()
         comment_text = str(request.data.get("comment", "")).strip()
         if not comment_text:

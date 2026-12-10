@@ -29,8 +29,9 @@ COPY . /app/
 COPY scripts/entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
-# Create non-root user
+# Create non-root user and ensure writable static/media directories for volumes
 RUN useradd --create-home --shell /bin/bash appuser && \
+    mkdir -p /app/staticfiles /app/media && \
     chown -R appuser:appuser /app
 
 USER appuser

@@ -340,7 +340,7 @@ class SourcingEventViewSet(
     @extend_schema(request=NegotiationPayload, responses=NegotiationNoteSerializer)
     @action(detail=True, methods=["get", "post"], url_path="negotiation-notes")
     def negotiation_notes(self, request, pk=None):
-        if not can_manage_events(request.user) and not can_read_bids(request.user):
+        if not can_manage_events(request.user):
             raise PermissionDenied("Your role cannot view negotiation notes.")
         event = self.get_object()
         if request.method == "GET":

@@ -2,7 +2,7 @@
     <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-wallet text-success me-2"></i>{% if is_edit %}Edit Budget{% else %}Create Budget Allocation{% endif %}</h5>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
-<form hx-post="{% if is_edit %}/superadmin/budgets/{{ form.instance.pk }}/edit/{% else %}/superadmin/budgets/create/{% endif %}" hx-target="#modal-content-body" hx-swap="innerHTML">
+<form method="post" hx-post="{% if is_edit %}/superadmin/budgets/{{ form.instance.pk }}/edit/{% else %}/superadmin/budgets/create/{% endif %}" hx-target="#modal-content-body" hx-swap="innerHTML">
     {% csrf_token %}
     <div class="modal-body pt-4">
         {% if form.non_field_errors %}

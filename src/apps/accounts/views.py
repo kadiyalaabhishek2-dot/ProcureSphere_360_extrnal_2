@@ -11,6 +11,16 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 
 
+def _get_safe_next_url(request):
+    """Validate and return the `next` URL only if it points to the current host/scheme."""
+    next_url = request.GET.get("next") or request.POST.get("next")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return next_url
+    return None
+
+
 @never_cache
 def portal_login_view(request):
     """
@@ -18,6 +28,8 @@ def portal_login_view(request):
     If an authenticated user visits /login/, redirect them to their role dashboard
     to prevent terminating active sessions.
     """
+    safe_next = _get_safe_next_url(request)
+
     if request.user.is_authenticated:
         reason = request.GET.get("reason", "").strip().lower()
         if (
@@ -34,7 +46,7 @@ def portal_login_view(request):
             or request.COOKIES.get("ps360_user_signed_out") == "1"
         ):
             logout(request)
-            context = {}
+            context = {"safe_next": safe_next}
             if reason == "another_tab":
                 context["session_expired_notice"] = (
                     "Your account was signed into in another tab or window. This session has been closed for security."
@@ -52,13 +64,7 @@ def portal_login_view(request):
 
         from apps.core.views import get_dashboard_url_for_user
 
-        next_url = request.GET.get("next")
-        if next_url and not url_has_allowed_host_and_scheme(
-            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-        ):
-            next_url = None
-        if not next_url:
-            next_url = get_dashboard_url_for_user(request.user)
+        next_url = safe_next or get_dashboard_url_for_user(request.user)
         return redirect(next_url)
 
     is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
@@ -76,7 +82,7 @@ def portal_login_view(request):
                 )
             messages.error(request, "Please provide both email and password.")
 
-            return render(request, "pages/login.html", {"email": email})
+            return render(request, "pages/login.html", {"email": email, "safe_next": safe_next})
 
         # Explicit request=request keyword parameter is required for django-axes compatibility
         from apps.accounts.models import User
@@ -101,7 +107,7 @@ def portal_login_view(request):
                     request, "Your account has been deactivated. Please contact support."
                 )
 
-                return render(request, "pages/login.html", {"email": email})
+                return render(request, "pages/login.html", {"email": email, "safe_next": safe_next})
 
             login(request, user)
             request.session["_last_activity_ts"] = time.time()
@@ -144,11 +150,7 @@ def portal_login_view(request):
                 response.delete_cookie("ps360_user_signed_out", path="/", samesite="Lax")
                 return response
 
-            next_url = request.GET.get("next") or request.POST.get("next")
-            if next_url and not url_has_allowed_host_and_scheme(
-                next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-            ):
-                next_url = None  # never redirect off-site (open-redirect protection)
+            next_url = safe_next
             if not next_url:
                 from apps.core.views import get_dashboard_url_for_user
 
@@ -200,7 +202,7 @@ def portal_login_view(request):
                 if is_ajax:
                     return JsonResponse({"ok": False, "error": msg}, status=403)
                 messages.error(request, msg)
-                return render(request, "pages/login.html", {"email": email})
+                return render(request, "pages/login.html", {"email": email, "safe_next": safe_next})
 
             if is_ajax:
                 return JsonResponse(
@@ -209,7 +211,7 @@ def portal_login_view(request):
                 )
             messages.error(request, "Invalid email or password. Please try again.")
 
-    context = {}
+    context = {"safe_next": safe_next}
     reason = request.GET.get("reason", "").strip().lower()
     has_signout_cookie = (
         request.COOKIES.get("ps360_just_logged_out") == "1"

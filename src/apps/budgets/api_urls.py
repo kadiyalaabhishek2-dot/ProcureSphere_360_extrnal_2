@@ -5,7 +5,6 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthentic
 from rest_framework.routers import DefaultRouter
 
 from apps.accounts.models import Role
-from apps.accounts.permissions import IsNotVendorUser
 
 from .models import Budget, SpendLedger
 from .selectors import scope_budgets_queryset, scope_spend_ledger_queryset
@@ -94,7 +93,7 @@ class BudgetViewSet(viewsets.ModelViewSet):
 
 class SpendLedgerViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = SpendLedgerSerializer
-    permission_classes = [IsAuthenticated, IsNotVendorUser]
+    permission_classes = [IsAuthenticated, CanManageBudget]
     queryset = SpendLedger.objects.select_related("budget").order_by("-created_at")
 
     def get_queryset(self):

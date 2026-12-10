@@ -421,13 +421,25 @@
             `;
 
             if (isPR && currentTab === 'pending') {
-                if (it.is_out_of_budget || it.can_reject) {
-                    // If PR is out of budget: Procure Manager will inspect and reject the request (NO option to approve)
+                if (it.is_out_of_budget || it.status === 'BUDGET_REVIEW') {
+                    // Out-of-budget PRs: monitor & reject only (no approve button)
                     actionButtons = `
                         <div class="d-inline-flex gap-1 align-items-center justify-content-end flex-wrap">
                             <button type="button" onclick="openDecisionModal('PR', '${it.id}', 'REJECT')" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold shadow-2xs" title="Reject Out-of-Budget Requisition">
                                 <i class="fa-solid fa-xmark me-1"></i>Reject
                             </button>
+                            <a href="${it.detail_url}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-2xs fw-semibold" title="Inspect Full Requisition & Approval Audit">
+                                Inspect <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    `;
+                } else if (it.can_approve) {
+                    actionButtons = `
+                        <div class="d-inline-flex gap-1 align-items-center justify-content-end flex-wrap">
+                            <button type="button" onclick="openDecisionModal('PR', '${it.id}', 'APPROVE')" class="btn btn-success btn-sm rounded-pill px-3 fw-semibold shadow-2xs" title="Approve Requisition">
+                                <i class="fa-solid fa-check me-1"></i>Approve
+                            </button>
+                            ${it.can_reject ? `<button type="button" onclick="openDecisionModal('PR', '${it.id}', 'REJECT')" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold shadow-2xs" title="Reject Requisition"><i class="fa-solid fa-xmark me-1"></i>Reject</button>` : ''}
                             <a href="${it.detail_url}" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-2xs fw-semibold" title="Inspect Full Requisition & Approval Audit">
                                 Inspect <i class="fa-solid fa-arrow-right ms-1"></i>
                             </a>

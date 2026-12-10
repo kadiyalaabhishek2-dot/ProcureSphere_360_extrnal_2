@@ -4,7 +4,7 @@
     </h5>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
-<form hx-post="{% if is_edit %}/superadmin/cost-centers/{{ form.instance.pk }}/edit/{% else %}/superadmin/cost-centers/create/{% endif %}" hx-target="#modal-content-body" hx-swap="innerHTML" class="bg-white rounded-bottom-3" style="background-color: #ffffff !important;">
+<form method="post" hx-post="{% if is_edit %}/superadmin/cost-centers/{{ form.instance.pk }}/edit/{% else %}/superadmin/cost-centers/create/{% endif %}" hx-target="#modal-content-body" hx-swap="innerHTML" class="bg-white rounded-bottom-3" style="background-color: #ffffff !important;">
     {% csrf_token %}
     <div class="modal-body pt-4">
         {% if form.non_field_errors %}
