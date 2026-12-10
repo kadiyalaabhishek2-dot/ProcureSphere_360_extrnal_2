@@ -308,6 +308,27 @@ def run_3_way_match_service(
     invoice.status = SupplierInvoice.STATUS_MATCHING
     invoice.save(update_fields=["status", "updated_at"])
 
+    existing_open_by_type = {}
+    for open_exc in MatchException.objects.filter(
+        invoice=invoice, status=MatchException.STATUS_OPEN
+    ).order_by("created_at"):
+        existing_open_by_type.setdefault(open_exc.exception_type, []).append(open_exc)
+
+    def _record_or_reuse_exception(exc_type: str, description: str, variance_amount: Decimal):
+        bucket = existing_open_by_type.get(exc_type)
+        if bucket:
+            existing = bucket.pop(0)
+            existing.description = description
+            existing.variance_amount = variance_amount
+            existing.save(update_fields=["description", "variance_amount", "updated_at"])
+            return existing
+        return MatchException.objects.create(
+            invoice=invoice,
+            exception_type=exc_type,
+            description=description,
+            variance_amount=variance_amount,
+        )
+
     exceptions = []
     max_price_var = Decimal("0.00")
     total_qty_var = Decimal("0.00")
@@ -315,11 +336,10 @@ def run_3_way_match_service(
     for inv_line in invoice.lines.all():
         po_line = inv_line.po_line
         if not po_line:
-            exc = MatchException.objects.create(
-                invoice=invoice,
-                exception_type=MatchException.TYPE_UNMATCHED_LINE,
-                description=f"Invoice line '{inv_line.item_description}' has no linked PO line.",
-                variance_amount=inv_line.line_total,
+            exc = _record_or_reuse_exception(
+                MatchException.TYPE_UNMATCHED_LINE,
+                f"Invoice line '{inv_line.item_description}' has no linked PO line.",
+                inv_line.line_total,
             )
             exceptions.append(exc)
             continue
@@ -356,14 +376,13 @@ def run_3_way_match_service(
             qty_diff = inv_line.quantity - remaining_accepted_qty
             total_qty_var += qty_diff
             variance = qty_diff * inv_line.unit_price
-            exc = MatchException.objects.create(
-                invoice=invoice,
-                exception_type=MatchException.TYPE_QUANTITY_VARIANCE,
-                description=(
+            exc = _record_or_reuse_exception(
+                MatchException.TYPE_QUANTITY_VARIANCE,
+                (
                     f"Billed qty {inv_line.quantity} exceeds remaining uninvoiced accepted GRN qty "
                     f"{remaining_accepted_qty} (Total accepted: {accepted_qty_agg}, Prior invoiced: {prior_invoiced_qty}, Tolerance: {qty_tolerance_pct * 100}%)."
                 ),
-                variance_amount=variance,
+                variance,
             )
             exceptions.append(exc)
 
@@ -381,14 +400,13 @@ def run_3_way_match_service(
                 if diff_pct > max_price_var:
                     max_price_var = diff_pct
             variance = unit_diff * inv_line.quantity
-            exc = MatchException.objects.create(
-                invoice=invoice,
-                exception_type=MatchException.TYPE_PRICE_VARIANCE,
-                description=(
+            exc = _record_or_reuse_exception(
+                MatchException.TYPE_PRICE_VARIANCE,
+                (
                     f"Billed unit price ₹{inv_line.unit_price} exceeds PO price ₹{po_line.unit_price} "
                     f"for item '{po_line.item_description}' (Tolerance: {price_tolerance_pct * 100}%)."
                 ),
-                variance_amount=variance,
+                variance,
             )
             exceptions.append(exc)
 
@@ -396,11 +414,10 @@ def run_3_way_match_service(
     calc_subtotal = sum(line.line_total for line in invoice.lines.all())
     expected_total = calc_subtotal + invoice.tax_amount
     if abs(invoice.total_amount - expected_total) > Decimal("0.01"):
-        exc = MatchException.objects.create(
-            invoice=invoice,
-            exception_type=MatchException.TYPE_TOTAL_VARIANCE,
-            description=f"Total amount mismatch: Stated total ₹{invoice.total_amount} != calculated total ₹{expected_total}.",
-            variance_amount=abs(invoice.total_amount - expected_total),
+        exc = _record_or_reuse_exception(
+            MatchException.TYPE_TOTAL_VARIANCE,
+            f"Total amount mismatch: Stated total ₹{invoice.total_amount} != calculated total ₹{expected_total}.",
+            abs(invoice.total_amount - expected_total),
         )
         exceptions.append(exc)
 

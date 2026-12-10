@@ -113,12 +113,16 @@ class VendorScorecard(TimeStampedModel):
             if getattr(self, field) is not None
         }
         total_weight = sum(available.values(), Decimal("0"))
-        if total_weight and self.composite_score is None:
+        if total_weight:
             weighted = sum(
                 (Decimal(getattr(self, f)) * w for f, w in available.items()), Decimal("0")
             )
             self.composite_score = round(weighted / total_weight, 2)
-        elif not total_weight and self.composite_score is None:
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None and "composite_score" not in update_fields:
+                if any(f in update_fields for f in self.CORE_WEIGHTS):
+                    kwargs["update_fields"] = [*list(update_fields), "composite_score"]
+        elif self.composite_score is None:
             self.composite_score = None
         super().save(*args, **kwargs)
 

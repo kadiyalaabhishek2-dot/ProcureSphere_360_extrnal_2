@@ -70,8 +70,8 @@ class IsNotVendorUser(permissions.BasePermission):
 
 class CanCreateExportJob(permissions.BasePermission):
     """
-    Restricts export job creation to authorized internal staff (Procurement, Finance, Legal, Auditor, Admin).
-    Requesters and Vendors cannot generate bulk exports.
+    Restricts export job API endpoints (/api/v1/reports/exports/) to
+    Compliance Auditors and Super Admins per docs/rbac_matrix.md.
     """
 
     def has_permission(self, request, view):
@@ -79,10 +79,10 @@ class CanCreateExportJob(permissions.BasePermission):
             return False
         if request.user.is_superuser:
             return True
-        role_code = getattr(request.user, "role_code", None)
-        if role_code in [Role.REQUESTER, Role.VENDOR_USER]:
-            return False
-        return True
+        role_code = getattr(request.user, "role_code", None) or (
+            request.user.role.code if getattr(request.user, "role", None) else None
+        )
+        return role_code in [Role.SUPER_ADMIN, Role.AUDITOR, "SUPER_ADMIN", "AUDITOR"]
 
 
 class CanViewSpendAnalytics(permissions.BasePermission):

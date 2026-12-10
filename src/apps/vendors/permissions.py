@@ -93,3 +93,18 @@ class GovernanceOperatePermission(BasePermission):
         if request.method in SAFE_METHODS:
             return can_view_governance(request.user)
         return can_operate_governance(request.user)
+
+
+class VendorRiskRecordAccessPermission(VendorAccessPermission):
+    """
+    Vendor risk records form an append-only compliance/risk trail:
+    - Read/create/update follows VendorAccessPermission.
+    - DELETE is strictly restricted to Super Admin.
+    """
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        if request.method == "DELETE":
+            return _role(request.user) == Role.SUPER_ADMIN
+        return True

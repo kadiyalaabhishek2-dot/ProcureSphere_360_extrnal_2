@@ -1158,6 +1158,8 @@ html.direct-to-contact body {
     <form
       class="rfp-form"
       id="contact-form"
+      method="post"
+      action="{% url 'contact_submit' %}"
       hx-post="{% url 'contact_submit' %}"
       hx-target="#contact-form-wrapper"
       hx-swap="innerHTML"

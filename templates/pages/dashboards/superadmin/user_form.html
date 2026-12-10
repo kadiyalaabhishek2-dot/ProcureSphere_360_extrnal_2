@@ -2,7 +2,7 @@
     <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-user text-info me-2"></i>{% if is_edit %}Edit User{% else %}Create User{% endif %}</h5>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
-<form id="userForm" hx-post="{% if is_edit %}/superadmin/users/{{ form.instance.pk }}/edit/{% else %}/superadmin/users/create/{% endif %}" hx-target="#modal-content-body" hx-swap="innerHTML" class="bg-white rounded-bottom-3" style="background-color: #ffffff !important;">
+<form id="userForm" method="post" hx-post="{% if is_edit %}/superadmin/users/{{ form.instance.pk }}/edit/{% else %}/superadmin/users/create/{% endif %}" hx-target="#modal-content-body" hx-swap="innerHTML" class="bg-white rounded-bottom-3" style="background-color: #ffffff !important;">
     {% csrf_token %}
     <div class="modal-body pt-4">
         {% if form.non_field_errors %}

@@ -1162,11 +1162,9 @@ def process_vendor_return_service(
         dispatch_info.append(f"Tracking Ref: {tracking_reference.strip()}")
     if return_notes:
         dispatch_info.append(f"Notes: {return_notes.strip()}")
-    if dispatch_info:
-        dispatch_str = (
-            f" [Dispatched return of {return_quantity} units: {', '.join(dispatch_info)}]"
-        )
-        rejection_record.rejection_reason = f"{rejection_record.rejection_reason}{dispatch_str}"
+    details_suffix = f": {', '.join(dispatch_info)}" if dispatch_info else ""
+    dispatch_str = f" [Dispatched return of {return_quantity} units{details_suffix}]"
+    rejection_record.rejection_reason = f"{rejection_record.rejection_reason}{dispatch_str}"
 
     rejection_record.save(update_fields=["returned_to_vendor", "rejection_reason", "updated_at"])
 

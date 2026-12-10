@@ -17,8 +17,6 @@
     <link rel="manifest" href="{% static 'icons/site.webmanifest' %}">
     <meta name="theme-color" content="#ffffff">
 
-    <!-- CDN Preconnects -->
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,8 +24,8 @@
         href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
         rel="stylesheet">
 
-    <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- Font Awesome (self-hosted) -->
+    <link href="{% static 'vendor/fontawesome/css/all.min.css' %}" rel="stylesheet">
 
     <style>
         *,
@@ -678,7 +676,7 @@
 
                 <!-- Form -->
                 <form id="loginForm" class="lm-form" method="POST"
-                    action="/login/{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+                    action="/login/{% if safe_next %}?next={{ safe_next|urlencode:"" }}{% endif %}">
                     {% csrf_token %}
 
                     <!-- Email -->
@@ -850,16 +848,26 @@
                         return;
                     }
 
-                    // Handle login error
+                    // Handle login error safely without raw HTML string interpolation
                     const errorMsg = (data && data.error) ? data.error : 'Invalid email or password. Please try again.';
                     const alertDiv = document.createElement('div');
                     alertDiv.className = 'login-alert-banner alert-danger';
-                    alertDiv.innerHTML = '<div style="display:flex;align-items:center;gap:9px;">' +
-                        '<i class="fa-solid fa-circle-exclamation"></i>' +
-                        '<span>' + errorMsg + '</span></div>' +
-                        '<button type="button" onclick="this.closest(\'.login-alert-banner\').remove()" ' +
-                        'style="background:none;border:none;font-size:16px;cursor:pointer;color:inherit;padding:0 4px;line-height:1;opacity:0.7;" ' +
-                        'aria-label="Close alert">&times;</button>';
+                    const alertLeft = document.createElement('div');
+                    alertLeft.style.cssText = 'display:flex;align-items:center;gap:9px;';
+                    const alertIcon = document.createElement('i');
+                    alertIcon.className = 'fa-solid fa-circle-exclamation';
+                    const alertText = document.createElement('span');
+                    alertText.textContent = errorMsg;
+                    alertLeft.appendChild(alertIcon);
+                    alertLeft.appendChild(alertText);
+                    const closeAlertBtn = document.createElement('button');
+                    closeAlertBtn.type = 'button';
+                    closeAlertBtn.textContent = '\u00d7';
+                    closeAlertBtn.style.cssText = 'background:none;border:none;font-size:16px;cursor:pointer;color:inherit;padding:0 4px;line-height:1;opacity:0.7;';
+                    closeAlertBtn.setAttribute('aria-label', 'Close alert');
+                    closeAlertBtn.addEventListener('click', function () { alertDiv.remove(); });
+                    alertDiv.appendChild(alertLeft);
+                    alertDiv.appendChild(closeAlertBtn);
                     loginForm.parentNode.insertBefore(alertDiv, loginForm);
 
                     if (submitBtn) {

@@ -251,6 +251,8 @@ STORAGES = {
 
 WHITENOISE_USE_FINDERS = True
 WHITENOISE_MAX_AGE = env.int("WHITENOISE_MAX_AGE", default=86400)
+# Disable wildcard Access-Control-Allow-Origin: * on static assets served by WhiteNoise
+WHITENOISE_ALLOW_ALL_ORIGINS = False
 
 
 MEDIA_URL = "/media/"
@@ -291,6 +293,9 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+
+# Enforce Secure flag on CSRF cookie when DEBUG is False (or env-configured)
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
 
 # Support reverse proxy TLS headers (Render, Nginx, ALB)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -426,6 +431,9 @@ SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 X_FRAME_OPTIONS = "DENY"
+
+# Restricted CORS policy across all environments (no wildcard *)
+CORS_ALLOW_ALL_ORIGINS = False
 
 
 # Email Configuration (loaded from environment variables, never hardcoded)

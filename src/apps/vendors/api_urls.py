@@ -33,6 +33,7 @@ from apps.vendors.models import (
 from apps.vendors.permissions import (
     GovernanceOperatePermission,
     VendorAccessPermission,
+    VendorRiskRecordAccessPermission,
 )
 from apps.vendors.selectors import get_vendor_change_history, scope_vendors_queryset
 from apps.vendors.services import (
@@ -984,7 +985,7 @@ class VendorRiskRecordViewSet(viewsets.ModelViewSet):
         "-created_at"
     )
     serializer_class = VendorRiskRecordSerializer
-    permission_classes = [IsAuthenticated, VendorAccessPermission]
+    permission_classes = [IsAuthenticated, VendorRiskRecordAccessPermission]
 
     def perform_create(self, serializer):
         serializer.save(

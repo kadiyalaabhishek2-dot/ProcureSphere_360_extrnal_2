@@ -5,9 +5,11 @@ import pytest
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
-from apps.budgets.models import Budget
+from apps.approvals.models import ApprovalAction
+from apps.budgets.models import Budget, SpendLedger
 from apps.contracts.models import Contract
 from apps.invoices.models import MatchException, SupplierInvoice
 from apps.orders.models import POLine, PurchaseOrder
@@ -15,7 +17,8 @@ from apps.orders.selectors import scope_purchase_orders_queryset
 from apps.organization.models import CostCenter, Department, FiscalPeriod, Organization
 from apps.reports.models import ExportJob
 from apps.requisitions.models import PurchaseRequisition
-from apps.vendors.models import Vendor, VendorCategory
+from apps.sourcing.models import SourcingEvent
+from apps.vendors.models import Vendor, VendorCategory, VendorRiskRecord
 
 
 @pytest.fixture
@@ -483,3 +486,177 @@ class TestVendorFallbackAndApproverPOScoping:
         assert po_a1 in org_pos
         assert po_a2 in org_pos
         assert po_b1 not in org_pos
+
+
+@pytest.mark.django_db
+class TestApiRbacReportRemediations:
+    """API-level RBAC guards for ExportJob, ApprovalAction, SpendLedger, Sourcing notes, and RiskRecords."""
+
+    @pytest.mark.parametrize(
+        "denied_role",
+        [
+            Role.PROC_MGR,
+            Role.FINANCE_AP,
+            Role.DEPT_APPROVER,
+            Role.LEGAL_MGR,
+            Role.STORES_RECEIVER,
+            Role.PROC_EXEC,
+            Role.REQUESTER,
+            Role.VENDOR_USER,
+        ],
+    )
+    def test_api_export_jobs_deny_non_admin_non_auditor_roles(
+        self, rbac_remediation_world, denied_role
+    ):
+        owner = rbac_remediation_world["users"][Role.AUDITOR]
+        job = ExportJob.objects.create(
+            report_type="audit_log",
+            export_format="CSV",
+            status="COMPLETED",
+            requested_by=owner,
+        )
+        client = APIClient()
+        client.force_authenticate(user=rbac_remediation_world["users"][denied_role])
+
+        assert client.get("/api/v1/reports/exports/").status_code == 403
+        assert (
+            client.post(
+                "/api/v1/reports/exports/",
+                {"report_type": "spend_analytics", "export_format": "CSV"},
+                format="json",
+            ).status_code
+            == 403
+        )
+        for target_id in [str(job.id), str(uuid.uuid4())]:
+            assert client.get(f"/api/v1/reports/exports/{target_id}/").status_code == 403
+            assert (
+                client.put(f"/api/v1/reports/exports/{target_id}/", {}, format="json").status_code
+                == 403
+            )
+            assert (
+                client.patch(f"/api/v1/reports/exports/{target_id}/", {}, format="json").status_code
+                == 403
+            )
+            assert client.delete(f"/api/v1/reports/exports/{target_id}/").status_code == 403
+
+    @pytest.mark.parametrize("allowed_role", [Role.SUPER_ADMIN, Role.AUDITOR])
+    def test_api_export_jobs_permit_admin_and_auditor(self, rbac_remediation_world, allowed_role):
+        client = APIClient()
+        client.force_authenticate(user=rbac_remediation_world["users"][allowed_role])
+        assert client.get("/api/v1/reports/exports/").status_code == 200
+        assert client.post("/api/v1/reports/exports/", {}, format="json").status_code == 400
+
+    @pytest.mark.parametrize(
+        "denied_role",
+        [
+            Role.LEGAL_MGR,
+            Role.PROC_EXEC,
+            Role.STORES_RECEIVER,
+            Role.REQUESTER,
+            Role.AUDITOR,
+            Role.VENDOR_USER,
+            "NO_ROLE",
+        ],
+    )
+    def test_approval_actions_deny_unauthorized_roles_before_lookup(
+        self, rbac_remediation_world, denied_role
+    ):
+        pr_a = rbac_remediation_world["pr_a"]
+        action = ApprovalAction.objects.create(
+            target_object_id=pr_a.id,
+            target_model_name="PurchaseRequisition",
+            actor=rbac_remediation_world["users"][Role.DEPT_APPROVER],
+            action=ApprovalAction.ACTION_APPROVE,
+            comments="Step 1",
+            previous_state=PurchaseRequisition.STATUS_SUBMITTED,
+            new_state=PurchaseRequisition.STATUS_BUDGET_REVIEW,
+        )
+        client = APIClient()
+        client.force_authenticate(user=rbac_remediation_world["users"][denied_role])
+
+        for target_id in [str(action.id), str(uuid.uuid4())]:
+            for verb in ["approve", "reject", "comment"]:
+                resp = client.post(
+                    f"/api/v1/approvals/actions/{target_id}/{verb}/",
+                    {"comment": "Attempted override", "reason": "Attempted override"},
+                    format="json",
+                )
+                assert resp.status_code == 403
+
+    @pytest.mark.parametrize(
+        "denied_role", [Role.LEGAL_MGR, Role.STORES_RECEIVER, Role.VENDOR_USER]
+    )
+    def test_spend_ledger_denies_legal_stores_and_vendor(self, rbac_remediation_world, denied_role):
+        budget = Budget.objects.get(cost_center=rbac_remediation_world["po_a1"].cost_center)
+        entry = SpendLedger.objects.create(
+            budget=budget,
+            entry_type=SpendLedger.ENTRY_RESERVATION,
+            amount=Decimal("250.00"),
+            reference_number="PR-A-001",
+            description="Test ledger entry",
+        )
+        client = APIClient()
+        client.force_authenticate(user=rbac_remediation_world["users"][denied_role])
+
+        assert client.get("/api/v1/budgets/ledger/").status_code == 403
+        assert client.get(f"/api/v1/budgets/ledger/{entry.id}/").status_code == 403
+        assert client.get(f"/api/v1/budgets/ledger/{uuid.uuid4()}/").status_code == 403
+
+    def test_sourcing_negotiation_notes_deny_auditor_before_lookup(self, rbac_remediation_world):
+        now = timezone.now()
+        event = SourcingEvent.objects.create(
+            event_number="RFQ-RBAC-001",
+            title="Sealed Negotiation Test",
+            event_type=SourcingEvent.TYPE_RFQ,
+            requisition=rbac_remediation_world["pr_a"],
+            status=SourcingEvent.STATUS_COMMERCIAL_REVIEW,
+            bid_start_date=now - timezone.timedelta(days=5),
+            bid_end_date=now - timezone.timedelta(days=1),
+            description="Test sourcing event",
+            technical_requirements="Tech",
+            commercial_requirements="Comm",
+            required_documents="Docs",
+            technical_weight=Decimal("60.00"),
+            commercial_weight=Decimal("40.00"),
+        )
+        client = APIClient()
+        client.force_authenticate(user=rbac_remediation_world["users"][Role.AUDITOR])
+
+        for target_id in [str(event.id), str(uuid.uuid4())]:
+            assert (
+                client.get(
+                    f"/api/v1/sourcing-events/events/{target_id}/negotiation-notes/"
+                ).status_code
+                == 403
+            )
+            assert (
+                client.post(
+                    f"/api/v1/sourcing-events/events/{target_id}/negotiation-notes/",
+                    {},
+                    format="json",
+                ).status_code
+                == 403
+            )
+
+        client.force_authenticate(user=rbac_remediation_world["users"][Role.PROC_EXEC])
+        assert (
+            client.get(f"/api/v1/sourcing-events/events/{event.id}/negotiation-notes/").status_code
+            == 200
+        )
+
+    def test_vendor_risk_record_delete_restricted_to_super_admin(self, rbac_remediation_world):
+        record = VendorRiskRecord.objects.create(
+            vendor=rbac_remediation_world["vendor_a"],
+            risk_level=VendorRiskRecord.RISK_LEVEL_LOW,
+            risk_flags=[],
+            assessment_notes="Immutable risk record",
+            assessed_by=rbac_remediation_world["users"][Role.PROC_MGR],
+        )
+        client = APIClient()
+        for denied_role in [Role.PROC_MGR, Role.PROC_EXEC]:
+            client.force_authenticate(user=rbac_remediation_world["users"][denied_role])
+            assert client.delete(f"/api/v1/vendors/risk-records/{record.id}/").status_code == 403
+            assert client.delete(f"/api/v1/vendors/risk-records/{uuid.uuid4()}/").status_code == 403
+
+        client.force_authenticate(user=rbac_remediation_world["users"][Role.SUPER_ADMIN])
+        assert client.delete(f"/api/v1/vendors/risk-records/{record.id}/").status_code == 204

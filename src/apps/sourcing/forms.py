@@ -153,6 +153,15 @@ class SourcingEventForm(forms.Form):
             self.add_error("commercial_weight", "Technical and commercial weights must total 100.")
         return cleaned
 
+    def full_clean(self):
+        super().full_clean()
+        if self.is_bound and self.errors:
+            for name in self.errors:
+                if name in self.fields:
+                    existing = self.fields[name].widget.attrs.get("class", "")
+                    if "is-invalid" not in existing:
+                        self.fields[name].widget.attrs["class"] = f"{existing} is-invalid".strip()
+
     @classmethod
     def initial_from_event(cls, event):
         from django.utils import timezone

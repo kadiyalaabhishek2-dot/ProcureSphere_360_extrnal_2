@@ -12,26 +12,22 @@
     <link rel="icon" type="image/webp" href="{% static 'icons/favicon.webp' %}">
     <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.webp' %}">
     <link rel="manifest" href="{% static 'icons/site.webmanifest' %}">
-    <!-- CDN Preconnects for Faster Handshakes -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Bootstrap 5 CSS (self-hosted) -->
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Font Awesome (self-hosted) -->
+    <link href="{% static 'vendor/fontawesome/css/all.min.css' %}" rel="stylesheet">
+    <!-- Bootstrap Icons (self-hosted) -->
+    <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
     <!-- Google Fonts: Inter & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <!-- Custom Design System Styles -->
     <link href="/static/css/style.css?v=ps_checkbox_focus_v1" rel="stylesheet">
-    <!-- HTMX Library -->
-    <script src="https://unpkg.com/htmx.org@1.9.10/dist/htmx.min.js"></script>
-    <!-- Chart.js 4.4 JS (deferred to prevent render-blocking) -->
-    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- HTMX Library (self-hosted) -->
+    <script src="{% static 'vendor/htmx/htmx-1.9.10.min.js' %}"></script>
+    <!-- Chart.js 4.4 JS (self-hosted, deferred to prevent render-blocking) -->
+    <script defer src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
     <script>
         // Forward navigation & bfcache anti-tamper guard: if user backed out / exited, block dashboard restoration
         (function() {
@@ -1552,8 +1548,8 @@
     </div>
     {% endif %}
 
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap JS Bundle (self-hosted) -->
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
     <!-- Custom Application JS -->
     <script src="/static/js/app.js?v=ps_nav_v18"></script>
     {% if request.user.is_authenticated %}

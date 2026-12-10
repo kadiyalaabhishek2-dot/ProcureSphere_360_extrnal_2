@@ -138,7 +138,7 @@ class Command(BaseCommand):
             roles[Role.LEGAL_MGR],
             password="LegalContract@360!",
         )
-        self.get_or_create_user("auditor@hpe.com", roles[Role.AUDITOR])
+        auditor_hpe = self.get_or_create_user("auditor@hpe.com", roles[Role.AUDITOR])
         self.get_or_create_user(
             "compliance.audit01@procuresphere.com",
             roles[Role.AUDITOR],
@@ -155,8 +155,19 @@ class Command(BaseCommand):
         )
         org.admin_user = admin_hpe
         org.save(update_fields=["admin_user"])
-        admin_hpe.organization = org
-        admin_hpe.save(update_fields=["organization"])
+        for org_user in [
+            admin_hpe,
+            requester,
+            proc_exec,
+            proc_mgr,
+            finance_user,
+            receiver_user,
+            legal_user,
+            auditor_hpe,
+        ]:
+            if org_user.organization_id != org.id:
+                org_user.organization = org
+                org_user.save(update_fields=["organization"])
 
         dept_it, _ = Department.objects.get_or_create(
             organization=org, code="IT-OPS", defaults={"name": "IT Infrastructure Operations"}

@@ -3104,9 +3104,9 @@ def bulk_import_vendors_from_csv_service(
             gstin=norm_gstin,
             category=category,
             organization=target_org,
-            status=Vendor.STATUS_ACTIVE,
+            status=Vendor.STATUS_SUBMITTED,
             created_by=actor,
-            status_notes=f"Imported via CSV file on {timezone.now().strftime('%Y-%m-%d')} for {target_org.name}.",
+            status_notes=f"Imported via CSV file on {timezone.now().strftime('%Y-%m-%d')} for {target_org.name}; awaiting KYC verification.",
         )
 
         if contact_email:
