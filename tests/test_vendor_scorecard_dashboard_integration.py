@@ -1,8 +1,10 @@
-import pytest
 from decimal import Decimal
+
+import pytest
 from django.test import Client
+
 from apps.accounts.models import Role, User
-from apps.organization.models import Organization, Department, CostCenter
+from apps.organization.models import CostCenter, Department, Organization
 from apps.scorecards.models import VendorScorecard, VendorScorecardSLAMetric
 from apps.vendors.models import Vendor, VendorCategory
 from apps.vendors.services import register_vendor_service

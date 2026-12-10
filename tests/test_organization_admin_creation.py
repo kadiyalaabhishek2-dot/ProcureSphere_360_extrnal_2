@@ -560,9 +560,10 @@ def test_superadmin_delete_organization_with_purchase_requisitions_blocked(clien
     Deleting an organization with operational purchase requisitions is safely blocked
     with a clear explanatory message.
     """
-    from apps.requisitions.models import PurchaseRequisition
-    from apps.organization.models import CostCenter
     from decimal import Decimal
+
+    from apps.organization.models import CostCenter
+    from apps.requisitions.models import PurchaseRequisition
 
     org = Organization.objects.create(name="Active Production Org", code="ACT-PROD", is_active=True)
     dept = Department.objects.create(organization=org, name="Operations", code="OPS-ACT")
@@ -768,7 +769,7 @@ def test_departments_and_cost_centers_show_more_show_less(client, db_roles):
     2. 'Show More' button renders with the exact remaining count.
     3. Both Departments and Cost Centers feature Show More / Show Less controls.
     """
-    from apps.organization.models import Department, CostCenter
+    from apps.organization.models import CostCenter, Department
 
     org = Organization.objects.create(name="ShowMore Org", code="SHOW-MORE", is_active=True)
     admin_user = User.objects.create_user(

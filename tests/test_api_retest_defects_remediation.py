@@ -1,6 +1,7 @@
-import pytest
 import uuid
 from decimal import Decimal
+
+import pytest
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -8,10 +9,10 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Role, User
 from apps.contracts.models import Contract, ContractMilestone
 from apps.invoices.models import MatchException, SupplierInvoice
-from apps.orders.models import PurchaseOrder, POLine
+from apps.orders.models import POLine, PurchaseOrder
 from apps.organization.models import CostCenter, Department, Organization
 from apps.receipts.models import GoodsReceipt
-from apps.requisitions.models import PurchaseRequisition, PRLine
+from apps.requisitions.models import PRLine, PurchaseRequisition
 from apps.scorecards.models import VendorScorecard
 from apps.sourcing.models import SourcingEvent
 from apps.vendors.models import Vendor, VendorCategory

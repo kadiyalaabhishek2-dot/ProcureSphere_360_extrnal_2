@@ -1,12 +1,13 @@
 import pytest
 from django.urls import reverse
+
 from apps.accounts.models import Role, User
 from apps.audit.models import AuditLog
-from apps.organization.models import Organization, Location
+from apps.organization.models import Location, Organization
 from apps.organization.services import (
     create_location_service,
-    update_location_service,
     delete_location_service,
+    update_location_service,
 )
 
 

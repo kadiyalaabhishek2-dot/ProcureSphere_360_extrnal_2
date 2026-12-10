@@ -240,17 +240,14 @@ class PurchaseRequisitionSerializer(serializers.ModelSerializer):
                     )
 
         # Organization / Tenant isolation check
-        user_role = (
-            getattr(request.user, "role_code", None)
-            or (request.user.role.code if getattr(request.user, "role", None) else None)
-            if request and request.user
-            else None
-        )
         if (
             request
             and request.user
             and request.user.is_authenticated
-            and not (request.user.is_superuser or user_role == Role.SUPER_ADMIN)
+            and not (
+                request.user.is_superuser
+                and not getattr(request.user, "effective_organization", None)
+            )
         ):
             user_org = getattr(request.user, "organization", None) or getattr(
                 request.user, "effective_organization", None

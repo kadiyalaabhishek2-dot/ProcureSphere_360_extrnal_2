@@ -1,24 +1,26 @@
-import pytest
 from decimal import Decimal
-from django.utils import timezone
+
+import pytest
 from django.test import RequestFactory
+from django.utils import timezone
+
 from apps.accounts.models import Role, User
-from apps.organization.models import Organization
-from apps.contracts.models import Contract, ContractObligation
-from apps.vendors.models import Vendor, VendorCategory
-from apps.sourcing.models import SourcingEvent, VendorBid
 from apps.audit import selectors
 from apps.audit.views import (
     _get_auditor_org,
+    audit_approvals_view,
     audit_contract_changes_view,
+    audit_invoice_exceptions_view,
+    audit_po_changes_view,
+    audit_security_events_view,
     audit_sourcing_activity_view,
     audit_vendors_view,
-    audit_approvals_view,
-    audit_po_changes_view,
-    audit_invoice_exceptions_view,
-    audit_security_events_view,
     auditor_dashboard_view,
 )
+from apps.contracts.models import Contract, ContractObligation
+from apps.organization.models import Organization
+from apps.sourcing.models import SourcingEvent, VendorBid
+from apps.vendors.models import Vendor, VendorCategory
 
 
 @pytest.fixture

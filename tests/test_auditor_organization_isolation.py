@@ -3,6 +3,7 @@ import io
 import json
 import uuid
 from decimal import Decimal
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
@@ -10,17 +11,17 @@ from django.utils import timezone
 from apps.accounts.models import Role, User
 from apps.audit.models import AuditLog
 from apps.audit.selectors import (
+    get_approval_history_audit,
     get_audit_logs,
     get_audit_metrics,
     get_auditor_dashboard_data,
-    get_entity_audit_trail,
-    get_vendor_compliance_audit,
-    get_approval_history_audit,
-    get_sourcing_activity_audit,
-    get_po_changes_audit,
-    get_invoice_exceptions_audit,
     get_contract_changes_audit,
+    get_entity_audit_trail,
+    get_invoice_exceptions_audit,
+    get_po_changes_audit,
     get_security_events_audit,
+    get_sourcing_activity_audit,
+    get_vendor_compliance_audit,
 )
 from apps.audit.services import (
     create_audit_log_service,

@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views import View
-from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 from rest_framework import filters, mixins, status, views, viewsets
 from rest_framework.decorators import action
@@ -317,7 +317,6 @@ class SessionLogoutView(views.APIView):
         return Response({"message": "Logout successful."}, status=status.HTTP_200_OK)
 
 
-@method_decorator(csrf_exempt, name="dispatch")
 class SessionExitBeaconView(View):
     """
     Receives beacon when user exits the web application to the browser homepage

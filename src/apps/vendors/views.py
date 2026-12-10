@@ -984,15 +984,18 @@ def brevo_webhook_view(request):
     """
     if request.method != "POST":
         return redirect("login")
+    import hmac
+
     secret = getattr(settings, "BREVO_WEBHOOK_SECRET", "")
-    if secret:
-        token = (
-            request.headers.get("X-Brevo-Webhook-Secret")
-            or request.headers.get("X-Webhook-Secret")
-            or request.GET.get("token")
-        )
-        if token != secret:
-            return JsonResponse({"error": "Unauthorized webhook token"}, status=401)
+    if not secret:
+        return JsonResponse({"error": "Webhook secret not configured"}, status=503)
+    token = (
+        request.headers.get("X-Brevo-Webhook-Secret")
+        or request.headers.get("X-Webhook-Secret")
+        or ""
+    )
+    if not token or not hmac.compare_digest(str(token), str(secret)):
+        return JsonResponse({"error": "Unauthorized webhook token"}, status=401)
 
     try:
         data = json.loads(request.body.decode("utf-8"))

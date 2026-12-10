@@ -1,13 +1,14 @@
 import pytest
 from django.core.exceptions import ValidationError
+from rest_framework.test import APIRequestFactory, force_authenticate
+
 from apps.accounts.models import Role, User
 from apps.organization.models import Organization
-from apps.vendors.models import Vendor, VendorCategory
-from apps.vendors import services as vendor_services
-from apps.sourcing.models import SourcingEvent, VendorBid, AwardDecision
 from apps.sourcing import services as sourcing_services
+from apps.sourcing.models import AwardDecision, SourcingEvent, VendorBid
+from apps.vendors import services as vendor_services
 from apps.vendors.api_urls import VendorViewSet
-from rest_framework.test import APIRequestFactory, force_authenticate
+from apps.vendors.models import Vendor, VendorCategory
 
 
 @pytest.fixture
@@ -91,8 +92,9 @@ def test_sourcing_award_from_technical_review_allowed(db, manager_user):
         email='event_creator_exec@example.com',
         password='Password123!'
     )
-    from django.utils import timezone
     from datetime import timedelta
+
+    from django.utils import timezone
     now = timezone.now()
     event = SourcingEvent.objects.create(
         title='Data Center Hardware Refresh',
