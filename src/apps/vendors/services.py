@@ -104,6 +104,11 @@ def register_vendor_service(
 
         raise ValidationError(f"Vendor with tax ID '{tax_identification_number}' already exists.")
 
+    email = (email or "").strip().lower()
+    if email and Vendor.objects.filter(email__iexact=email).exclude(status=Vendor.STATUS_REJECTED).exists():
+
+        raise ValidationError(f"Vendor with email '{email}' already exists.")
+
     norm_pan = normalize_tax_identifier(pan_number)
 
     norm_gstin = normalize_tax_identifier(gstin)

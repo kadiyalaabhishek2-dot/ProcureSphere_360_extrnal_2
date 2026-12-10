@@ -166,10 +166,24 @@ def generate_purchase_order_service(
             target_requisition.status = PurchaseRequisition.STATUS_PO_ISSUED
             target_requisition.save(update_fields=["status", "updated_at"])
 
-    # Move BudgetReservation to SpendLedger COMMITMENT only if PO is in ISSUED status
+    # Release PR reservation first, then commit PO total without overspending when allow_overspend=False
     if initial_status == PurchaseOrder.STATUS_ISSUED:
+        if target_requisition:
+            from apps.budgets.services import release_budget_reservation_service
+
+            release_budget_reservation_service(
+                requisition=target_requisition,
+                user=created_by_user,
+                reason=f"Converted to Purchase Order {po.po_number}",
+            )
+
         budget = _get_budget_for_po(po, cost_center, for_update=True)
         if budget:
+            if not budget.allow_overspend and total > budget.available_amount:
+                raise ValidationError(
+                    f"Insufficient budget in Cost Center '{cost_center.code}' for PO {po.po_number}: "
+                    f"required {total}, available {budget.available_amount}."
+                )
             budget.committed_amount += total
             budget.save(update_fields=["committed_amount", "updated_at"])
 
@@ -180,18 +194,6 @@ def generate_purchase_order_service(
                 reference_number=po.po_number,
                 description=f"PO Commitment for {vendor.legal_name}",
             )
-
-        if target_requisition:
-            from apps.budgets.services import release_budget_reservation_service
-
-            try:
-                release_budget_reservation_service(
-                    requisition=target_requisition,
-                    user=created_by_user,
-                    reason=f"Converted to Purchase Order {po.po_number}",
-                )
-            except Exception:
-                pass
 
         # Notify active vendor users
         for v_user in User.objects.filter(vendor=vendor, is_active=True):
@@ -1172,6 +1174,15 @@ def approve_purchase_order_service(
         ]
     )
 
+    if po.requisition:
+        from apps.budgets.services import release_budget_reservation_service
+
+        release_budget_reservation_service(
+            requisition=po.requisition,
+            user=approver,
+            reason=f"Converted to Purchase Order {po.po_number}",
+        )
+
     # Commit funds in SpendLedger if not already committed
     already_committed = SpendLedger.objects.filter(
         budget__cost_center=po.cost_center,
@@ -1182,6 +1193,11 @@ def approve_purchase_order_service(
     if not already_committed:
         budget = _get_budget_for_po(po, for_update=True)
         if budget:
+            if not budget.allow_overspend and po.total_amount > budget.available_amount:
+                raise ValidationError(
+                    f"Insufficient budget in Cost Center '{po.cost_center.code}' for PO {po.po_number}: "
+                    f"required {po.total_amount}, available {budget.available_amount}."
+                )
             budget.committed_amount += po.total_amount
             budget.save(update_fields=["committed_amount", "updated_at"])
 
@@ -1201,18 +1217,6 @@ def approve_purchase_order_service(
         previous_state={"status": previous_status},
         new_state={"status": po.status, "comments": comments, "approved_by": approver.email},
     )
-
-    if po.requisition:
-        from apps.budgets.services import release_budget_reservation_service
-
-        try:
-            release_budget_reservation_service(
-                requisition=po.requisition,
-                user=approver,
-                reason=f"Converted to Purchase Order {po.po_number}",
-            )
-        except Exception:
-            pass
 
     from apps.approvals.models import ApprovalAction
     from apps.approvals.services import record_approval_action_service

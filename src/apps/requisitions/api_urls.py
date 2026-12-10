@@ -957,6 +957,14 @@ class PurchaseRequisitionViewSet(viewsets.ModelViewSet):
         pr.status = PurchaseRequisition.STATUS_CANCELLED
         pr.save(update_fields=["status", "updated_at"])
 
+        from apps.budgets.services import release_budget_reservation_service
+
+        release_budget_reservation_service(
+            requisition=pr,
+            user=user if user and user.is_authenticated else None,
+            reason="Draft requisition deleted/cancelled",
+        )
+
         from apps.audit.models import AuditLog
 
         AuditLog.objects.create(

@@ -441,8 +441,9 @@ def test_contract_expiry_renewal_and_notification_routing(client, contract_setup
     ).exists()
 
     # 3. Fast-forward contract end date to past -> scan task transitions to EXPIRED
+    contract.start_date = today - timezone.timedelta(days=30)
     contract.end_date = today - timezone.timedelta(days=5)
-    contract.save(update_fields=["end_date"])
+    contract.save(update_fields=["start_date", "end_date"])
 
     task_result = scan_contract_expirations_and_milestones_task()
     assert "Contract alert scan completed" in task_result
@@ -744,8 +745,9 @@ def test_day19_end_to_end_contract_integration_lifecycle(client, contract_setup)
     assert contract.contract_value == Decimal("300000.00")
 
     # 6. State: RENEWED -> Celery scan triggers EXPIRED when end_date passes
+    contract.start_date = today - timezone.timedelta(days=30)
     contract.end_date = today - timezone.timedelta(days=1)
-    contract.save(update_fields=["end_date"])
+    contract.save(update_fields=["start_date", "end_date"])
 
     scan_contract_expirations_and_milestones_task()
     contract.refresh_from_db()

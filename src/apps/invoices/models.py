@@ -48,8 +48,8 @@ class SupplierInvoice(TimeStampedModel):
     invoice_document = models.FileField(
         upload_to="invoice_docs/%Y/%m/", null=True, blank=True
     )
-    rejection_reason = models.TextField(blank=True, default="")
-    correction_request_notes = models.TextField(blank=True, default="")
+    rejection_reason = models.TextField(blank=True, default="", null=False)
+    correction_request_notes = models.TextField(blank=True, default="", null=False)
     approved_by = models.ForeignKey(
         "accounts.User",
         on_delete=models.SET_NULL,
