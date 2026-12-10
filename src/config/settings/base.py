@@ -200,6 +200,13 @@ else:
     }
 
 
+# Password hashing (tuned iterations for <1s login on constrained CPUs)
+PASSWORD_HASHERS = [
+    "apps.accounts.hashers.FastPBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+]
+
 # Password validation
 
 AUTH_PASSWORD_VALIDATORS = [

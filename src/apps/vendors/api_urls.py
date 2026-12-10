@@ -817,8 +817,15 @@ class VendorViewSet(viewsets.ModelViewSet):
         doc = get_object_or_404(VendorDocument, id=doc_id, vendor=vendor)
         if not doc.file:
             return Response({"detail": "File not found."}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            file_handle = doc.file.open("rb")
+        except (FileNotFoundError, OSError):
+            return Response(
+                {"detail": "Document file not found on storage."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
         return FileResponse(
-            doc.file.open("rb"), as_attachment=True, filename=doc.title or "document"
+            file_handle, as_attachment=True, filename=doc.title or "document"
         )
 
     @action(detail=False, methods=["get"], url_path="summary")
@@ -895,7 +902,7 @@ class VendorViewSet(viewsets.ModelViewSet):
         vendor = self.get_object()
         serializer = self.get_serializer(vendor)
 
-        pos = vendor.purchase_orders.order_by("-created_at")[:10]
+        pos = vendor.purchase_orders.select_related("cost_center").order_by("-created_at")[:10]
         recent_pos_data = [
             {
                 "id": str(po.id),

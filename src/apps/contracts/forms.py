@@ -56,7 +56,9 @@ class ContractCreateForm(forms.ModelForm):
     vendor = VendorContractChoiceField(
         queryset=Vendor.objects.exclude(
             status__in=[Vendor.STATUS_SUSPENDED, Vendor.STATUS_REJECTED]
-        ).order_by("legal_name"),
+        )
+        .only("id", "legal_name", "vendor_number")
+        .order_by("legal_name"),
         widget=forms.Select(
             attrs={"class": "form-select", "data-placeholder": "Search and select vendor..."}
         ),
@@ -64,13 +66,15 @@ class ContractCreateForm(forms.ModelForm):
         empty_label="-- Select Active Vendor --",
     )
     sourcing_event = forms.ModelChoiceField(
-        queryset=SourcingEvent.objects.all(),
+        queryset=SourcingEvent.objects.select_related("organization").order_by("-created_at"),
         widget=forms.Select(attrs={"class": "form-select"}),
         required=False,
         empty_label="-- Select Sourcing Event (Optional) --",
     )
     po = forms.ModelChoiceField(
-        queryset=PurchaseOrder.objects.all(),
+        queryset=PurchaseOrder.objects.select_related("vendor", "organization").order_by(
+            "-created_at"
+        ),
         widget=forms.Select(attrs={"class": "form-select"}),
         required=False,
         empty_label="-- Select Purchase Order (Optional) --",
