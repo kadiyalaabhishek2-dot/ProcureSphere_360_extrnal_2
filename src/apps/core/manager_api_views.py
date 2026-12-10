@@ -1,3 +1,5 @@
+import hashlib
+from collections import defaultdict
 from decimal import Decimal
 
 from django.core.paginator import Paginator
@@ -11,6 +13,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import Role
 from apps.accounts.permissions import IsProcurementManager
 from apps.budgets.models import Budget, SpendLedger
+from apps.core.cache import cached_compute
 from apps.invoices.models import MatchException, SupplierInvoice
 from apps.notifications.models import Notification
 from apps.orders.models import POAmendment, PurchaseOrder
@@ -28,6 +31,16 @@ def get_user_org(user):
     return getattr(user, "effective_organization", None) or getattr(user, "organization", None)
 
 
+def _cached_manager_get(prefix: str, request, compute_fn, ttl: int = 20):
+    org = get_user_org(request.user)
+    org_id = str(org.id) if org else "all"
+    qs_hash = hashlib.md5(request.META.get("QUERY_STRING", "").encode("utf-8")).hexdigest()[:12]
+    is_su = int(bool(request.user.is_superuser))
+    cache_key = f"ps360:mgr:{prefix}:{org_id}:{is_su}:{qs_hash}"
+    payload = cached_compute(cache_key, ttl, compute_fn)
+    return Response(payload, status=status.HTTP_200_OK)
+
+
 class ManagerKPIsAPIView(APIView):
     """
     Returns real database-backed high-level KPIs for the Procurement Manager governance desk.
@@ -36,6 +49,9 @@ class ManagerKPIsAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("kpis", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         now = timezone.now()
         org = get_user_org(request.user)
 
@@ -260,6 +276,9 @@ class ManagerPipelineAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("pipeline", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         now = timezone.now()
         org = get_user_org(request.user)
 
@@ -674,6 +693,9 @@ class ManagerPRAgingAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("pr_aging", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         now = timezone.now()
         org = get_user_org(request.user)
         bracket_filter = request.GET.get("bracket", "all").strip().lower()
@@ -937,6 +959,9 @@ class ManagerSpendAnalyticsAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("spend", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         org = get_user_org(request.user)
 
         # Scoped QuerySets
@@ -1284,6 +1309,9 @@ class ManagerSpendSummaryAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("spend_summary", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         org = get_user_org(request.user)
 
         budget_qs = Budget.objects.all()
@@ -1293,10 +1321,16 @@ class ManagerSpendSummaryAPIView(APIView):
             budget_qs = budget_qs.filter(cost_center__department__organization=org)
             spend_qs = spend_qs.filter(budget__cost_center__department__organization=org)
 
-        total_allocated = budget_qs.aggregate(s=Sum("allocated_amount"))["s"] or Decimal("0.00")
-        total_reserved = budget_qs.aggregate(s=Sum("reserved_amount"))["s"] or Decimal("0.00")
-        total_committed = budget_qs.aggregate(s=Sum("committed_amount"))["s"] or Decimal("0.00")
-        total_actual = budget_qs.aggregate(s=Sum("actual_amount"))["s"] or Decimal("0.00")
+        budget_aggs = budget_qs.aggregate(
+            allocated=Sum("allocated_amount"),
+            reserved=Sum("reserved_amount"),
+            committed=Sum("committed_amount"),
+            actual=Sum("actual_amount"),
+        )
+        total_allocated = budget_aggs["allocated"] or Decimal("0.00")
+        total_reserved = budget_aggs["reserved"] or Decimal("0.00")
+        total_committed = budget_aggs["committed"] or Decimal("0.00")
+        total_actual = budget_aggs["actual"] or Decimal("0.00")
         total_available = total_allocated - (total_reserved + total_committed + total_actual)
 
         return Response(
@@ -1401,6 +1435,9 @@ class ManagerSupplierPerformanceAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("perf", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         from apps.scorecards.models import VendorScorecard
         from apps.vendors.models import VendorCategory
 
@@ -1552,6 +1589,9 @@ class ManagerPerformanceSummaryAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("perf_summary", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         from apps.scorecards.models import VendorScorecard
 
         qs = VendorScorecard.objects.all()
@@ -1845,6 +1885,9 @@ class ManagerVendorWatchlistAPIView(APIView):
     permission_classes = [IsAuthenticated, IsProcurementManager]
 
     def get(self, request):
+        return _cached_manager_get("vendor_watchlist", request, lambda: self._get_uncached(request).data)
+
+    def _get_uncached(self, request):
         org = get_user_org(request.user)
         from apps.vendors.services import allowed_governance_transitions
 
@@ -2770,19 +2813,25 @@ class ManagerBudgetExceptionsAPIView(APIView):
             budget_prs_qs = budget_prs_qs.filter(department__organization=org)
 
         # 2. Match Exceptions (Variances)
-        exceptions_qs = MatchException.objects.filter(
-            status=MatchException.STATUS_OPEN
-        ).select_related("invoice", "invoice__vendor", "invoice__po", "resolved_by")
+        match_base_qs = MatchException.objects.all()
         if org:
-            exceptions_qs = exceptions_qs.filter(
+            match_base_qs = match_base_qs.filter(
                 invoice__po__cost_center__department__organization=org
             )
-
-        kpi_overrun_count = budget_prs_qs.count()
-        kpi_overrun_val = budget_prs_qs.aggregate(total=Sum("total_amount"))["total"] or Decimal(
-            "0.00"
+        exceptions_qs = match_base_qs.filter(status=MatchException.STATUS_OPEN).select_related(
+            "invoice", "invoice__vendor", "invoice__po", "resolved_by"
         )
-        kpi_match_count = exceptions_qs.count()
+
+        pr_stats = budget_prs_qs.aggregate(cnt=Count("id"), total=Sum("total_amount"))
+        kpi_overrun_count = pr_stats["cnt"] or 0
+        kpi_overrun_val = pr_stats["total"] or Decimal("0.00")
+
+        match_stats = match_base_qs.aggregate(
+            open_cnt=Count("id", filter=Q(status=MatchException.STATUS_OPEN)),
+            resolved_cnt=Count("id", filter=Q(status=MatchException.STATUS_RESOLVED)),
+        )
+        kpi_match_count = match_stats["open_cnt"] or 0
+        kpi_resolved_match_count = match_stats["resolved_cnt"] or 0
 
         # Count approved exceptions (override approvals)
         appr_qs = ApprovalAction.objects.filter(
@@ -2793,30 +2842,34 @@ class ManagerBudgetExceptionsAPIView(APIView):
             appr_qs = appr_qs.filter(actor__organization=org)
         kpi_approved_exceptions_count = appr_qs.count()
 
-        # Count resolved match exceptions
-        resolved_match_qs = MatchException.objects.filter(status=MatchException.STATUS_RESOLVED)
-        if org:
-            resolved_match_qs = resolved_match_qs.filter(
-                invoice__po__cost_center__department__organization=org
-            )
-        kpi_resolved_match_count = resolved_match_qs.count()
+        # Detailed PRs payload (batch-load budgets and approval actions to avoid N+1)
+        budget_prs_list = list(budget_prs_qs.order_by("-updated_at")[:50])
+        cc_ids = {pr.cost_center_id for pr in budget_prs_list if pr.cost_center_id}
+        budgets_by_cc = {}
+        if cc_ids:
+            for b in (
+                Budget.objects.filter(cost_center_id__in=cc_ids, fiscal_period__is_closed=False)
+                .select_related("fiscal_period")
+                .order_by("cost_center_id", "-fiscal_period__start_date")
+            ):
+                if b.cost_center_id not in budgets_by_cc:
+                    budgets_by_cc[b.cost_center_id] = b
 
-        # Detailed PRs payload
+        pr_ids = [pr.id for pr in budget_prs_list]
+        actions_by_pr = defaultdict(list)
+        if pr_ids:
+            for a in (
+                ApprovalAction.objects.filter(target_object_id__in=pr_ids)
+                .select_related("actor")
+                .order_by("created_at")
+            ):
+                if len(actions_by_pr[a.target_object_id]) < 10:
+                    actions_by_pr[a.target_object_id].append(a)
+
         prs_data = []
         now = timezone.now()
-        for pr in budget_prs_qs.order_by("-updated_at")[:50]:
-            budget = (
-                (
-                    Budget.objects.filter(
-                        cost_center=pr.cost_center,
-                        fiscal_period__is_closed=False,
-                    )
-                    .order_by("-fiscal_period__start_date")
-                    .first()
-                )
-                if pr.cost_center
-                else None
-            )
+        for pr in budget_prs_list:
+            budget = budgets_by_cc.get(pr.cost_center_id) if pr.cost_center_id else None
 
             allocated = float(budget.allocated_amount) if budget else 0.0
             reserved = float(budget.reserved_amount) if budget else 0.0
@@ -2840,9 +2893,7 @@ class ManagerBudgetExceptionsAPIView(APIView):
                     "comments": a.comments,
                     "timestamp": a.created_at.isoformat(),
                 }
-                for a in ApprovalAction.objects.filter(target_object_id=pr.id)
-                .select_related("actor")
-                .order_by("created_at")[:10]
+                for a in actions_by_pr.get(pr.id, [])
             ]
 
             prs_data.append(

@@ -1,4 +1,5 @@
 from apps.accounts.models import Role
+from apps.core.cache import cached_compute
 from apps.notifications.models import Notification
 from apps.notifications.selectors import scope_notifications_for_user
 from apps.requisitions.models import PurchaseRequisition
@@ -17,7 +18,15 @@ def notifications_processor(request):
 
     user = request.user
     role_code = getattr(user, "role_code", None)
+    cache_key = f"ps360:notif_ctx:{user.id}:{role_code or 'none'}"
+    return cached_compute(
+        cache_key,
+        15,
+        lambda: _compute_notifications_context(user, role_code),
+    )
 
+
+def _compute_notifications_context(user, role_code):
     # 1. Calculate unread notifications count for recipient (scoped per workspace)
     scoped_notifications = scope_notifications_for_user(
         Notification.objects.filter(recipient=user), user
@@ -99,7 +108,7 @@ def notifications_processor(request):
 
         pending_count = Contract.objects.filter(status=Contract.STATUS_LEGAL_REVIEW).count()
 
-    recent_notifications = scoped_notifications.order_by("-created_at")[:5]
+    recent_notifications = list(scoped_notifications.order_by("-created_at")[:5])
 
     return {
         "unread_notifications_count": unread_count,

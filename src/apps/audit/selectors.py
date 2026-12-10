@@ -294,13 +294,17 @@ def get_audit_metrics(period_days: int = 30, organization: Optional[Any] = None)
     action_distribution = {item["action"]: item["count"] for item in action_counts_raw}
     total_logs_period = sum(action_distribution.values())
 
-    # All-time action distribution fallback to ensure charts/KPIs reflect real DB data
-    all_time_action_counts_raw = (
-        all_time_qs.values("action").annotate(count=Count("id")).order_by("-count")
-    )
-    all_time_action_dist = {item["action"]: item["count"] for item in all_time_action_counts_raw}
-    total_logs_all_time = sum(all_time_action_dist.values())
-    effective_action_dist = action_distribution if action_distribution else all_time_action_dist
+    # All-time action distribution fallback only when period has no logs; otherwise use fast count()
+    if action_distribution:
+        total_logs_all_time = all_time_qs.count()
+        effective_action_dist = action_distribution
+    else:
+        all_time_action_counts_raw = (
+            all_time_qs.values("action").annotate(count=Count("id")).order_by("-count")
+        )
+        all_time_action_dist = {item["action"]: item["count"] for item in all_time_action_counts_raw}
+        total_logs_all_time = sum(all_time_action_dist.values())
+        effective_action_dist = all_time_action_dist
 
     # Target model breakdown
     model_counts_raw = (
@@ -401,6 +405,26 @@ def get_auditor_dashboard_data(
         scoped_org = getattr(user, "effective_organization", None) or getattr(
             user, "organization", None
         )
+
+    from apps.core.cache import cached_compute
+
+    org_cache_id = str(scoped_org.id) if scoped_org else "all"
+    cache_key = f"ps360:auditor_dash:{period_days}:{org_cache_id}:{int(is_auditor_or_admin)}"
+    return cached_compute(
+        cache_key,
+        20,
+        lambda: _compute_auditor_dashboard_data(
+            period_days=period_days,
+            user=user,
+            scoped_org=scoped_org,
+            is_auditor_or_admin=is_auditor_or_admin,
+        ),
+    )
+
+
+def _compute_auditor_dashboard_data(
+    period_days: int, user, scoped_org, is_auditor_or_admin: bool
+) -> Dict[str, Any]:
     metrics = get_audit_metrics(period_days=period_days, organization=scoped_org)
 
     # 1. High-Priority Compliance Warnings

@@ -559,12 +559,16 @@ def procurement_dashboard_view(request):
 
         raise PermissionDenied("Permission Denied: Procurement Executive access required.")
 
+    from django.core.cache import cache
+
+    from apps.core.cache import is_test_runtime
     from apps.notifications.models import Notification
     from apps.sourcing.selectors import get_sourcing_dashboard_metrics
     from apps.sourcing.services import sync_all_event_windows
     from apps.vendors.selectors import get_governance_metrics, get_governance_vendor_queryset
 
-    sync_all_event_windows()
+    if is_test_runtime() or cache.add("ps360:sync_bid_windows_lock", "1", 30):
+        sync_all_event_windows()
     now = timezone.now()
     _proc_org = getattr(user, "effective_organization", None)
     _event_org_filter = (
@@ -738,8 +742,8 @@ def approver_dashboard_view(request):
         .prefetch_related("attachments")
     )
     budget_overrun_qs = pending_prs_qs.filter(status=PurchaseRequisition.STATUS_BUDGET_REVIEW)
-    has_budget_overrun = budget_overrun_qs.exists()
     budget_overrun_count = budget_overrun_qs.count()
+    has_budget_overrun = budget_overrun_count > 0
 
     now = timezone.now()
     today_date = now.date()
