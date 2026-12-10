@@ -5,6 +5,7 @@ Uses Django's default database and settings.REDIS_URL.
 """
 
 import logging
+import os
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -21,7 +22,14 @@ logger = logging.getLogger(__name__)
 @require_safe
 def health(request):
     """Liveness: do not query the database, Redis, sessions, or users."""
-    return JsonResponse({"status": "healthy"})
+    return JsonResponse(
+        {
+            "status": "healthy",
+            "commit": os.environ.get("RENDER_GIT_COMMIT")
+            or os.environ.get("GIT_COMMIT")
+            or "unknown",
+        }
+    )
 
 
 def _database_status():

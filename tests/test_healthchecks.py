@@ -7,7 +7,9 @@ def test_health_endpoint(client):
     url = reverse("health")
     response = client.get(url)
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy"}
+    data = response.json()
+    assert data["status"] == "healthy"
+    assert "commit" in data
 
 
 @pytest.mark.django_db
