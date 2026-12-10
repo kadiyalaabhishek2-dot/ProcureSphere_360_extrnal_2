@@ -1,8 +1,9 @@
 import pytest
-from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+
 from apps.accounts.models import Role, User
-from apps.vendors.models import Vendor, VendorCategory, VendorDocument, VendorCredentialDispatch
+from apps.vendors.models import Vendor, VendorCategory, VendorCredentialDispatch, VendorDocument
 
 pytestmark = [pytest.mark.django_db]
 

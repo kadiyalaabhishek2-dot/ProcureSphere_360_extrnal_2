@@ -1,18 +1,19 @@
 from decimal import Decimal
+
 import pytest
 from django.test import RequestFactory
 
 from apps.accounts.models import Role, User
 from apps.audit.selectors import (
-    get_vendor_compliance_audit,
     get_auditor_dashboard_data,
     get_invoice_exceptions_audit,
     get_po_changes_audit,
+    get_vendor_compliance_audit,
 )
 from apps.audit.views import (
-    audit_vendors_view,
     audit_invoice_exceptions_view,
     audit_po_changes_view,
+    audit_vendors_view,
     auditor_dashboard_view,
 )
 from apps.invoices.models import MatchException, SupplierInvoice

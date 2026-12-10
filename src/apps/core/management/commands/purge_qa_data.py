@@ -590,12 +590,14 @@ class Command(BaseCommand):
                 "vendor_vendor",
             ]:
                 cur.execute(
-                    f"SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_schema='public' AND table_name='{leg_tbl}')"
+                    "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_schema='public' AND table_name=%s)",
+                    [leg_tbl],
                 )
                 if cur.fetchone()[0]:
                     try:
+                        quoted_tbl = connection.ops.quote_name(leg_tbl)
                         cur.execute(
-                            f"DELETE FROM {leg_tbl} WHERE created_by_id IN (SELECT id FROM tmp_qa_users);"
+                            f"DELETE FROM {quoted_tbl} WHERE created_by_id IN (SELECT id FROM tmp_qa_users);"
                         )
                     except Exception:
                         pass

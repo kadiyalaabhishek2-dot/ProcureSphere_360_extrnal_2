@@ -1,6 +1,7 @@
 import os
-import pytest
 from decimal import Decimal
+
+import pytest
 from django.core.exceptions import ValidationError
 from django.test import Client
 from django.utils import timezone
@@ -10,20 +11,20 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Role, User
 from apps.approvals.models import ApprovalPolicy, ApprovalStep
 from apps.budgets.models import Budget
-from apps.contracts.models import Contract
 from apps.contracts.api_views import _clean_error_message
+from apps.contracts.models import Contract
 from apps.invoices.models import SupplierInvoice
 from apps.invoices.services import mark_invoice_paid_service
-from apps.orders.models import PurchaseOrder, POLine
+from apps.orders.models import POLine, PurchaseOrder
 from apps.organization.models import CostCenter, Department, FiscalPeriod, Organization
-from apps.requisitions.models import PurchaseRequisition, PRLine
+from apps.requisitions.models import PRLine, PurchaseRequisition
 from apps.requisitions.services import (
     approve_purchase_requisition_service,
     reject_purchase_requisition_service,
 )
+from apps.vendors.api_urls import VendorSerializer
 from apps.vendors.models import Vendor, VendorCategory, VendorDocument
 from apps.vendors.selectors import get_vendor_kyc_summary
-from apps.vendors.api_urls import VendorSerializer
 
 pytestmark = [pytest.mark.django_db]
 

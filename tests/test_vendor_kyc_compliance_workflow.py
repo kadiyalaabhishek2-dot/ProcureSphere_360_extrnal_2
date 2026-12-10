@@ -1151,9 +1151,11 @@ def test_manual_eligibility_restore_when_legal_verifies_docs(test_setup):
     ).exists(), "Eligibility restoration notification not dispatched"
 
     # Sourcing should now allow vendor invitation
-    from apps.sourcing.services import invite_vendors_to_event_service
     from datetime import timedelta
+
     from django.utils import timezone
+
+    from apps.sourcing.services import invite_vendors_to_event_service
 
     now = timezone.now()
     event = create_sourcing_event_service(
@@ -1173,7 +1175,7 @@ def test_manual_eligibility_restore_when_legal_verifies_docs(test_setup):
     )
 
     # Verify the vendor appears in the event's invited list (BidInvite created)
-    from apps.sourcing.models import BidInvite, VendorBid
+    from apps.sourcing.models import BidInvite
     vendor_invite = BidInvite.objects.filter(event=event, vendor=vendor).first()
     vendor_bid = VendorBid.objects.filter(event=event, vendor=vendor).first()
     assert vendor_invite is not None, "Vendor was not invited to the sourcing event (no BidInvite)"

@@ -323,7 +323,7 @@ class TestVendorSuspensionWorkflow:
             )
 
         # 2. PO amendment blocked
-        with pytest.raises(ValidationError, match="(?i)(suspended|not active)"): 
+        with pytest.raises(ValidationError, match="(?i)(suspended|not active)"):
             order_svc.amend_purchase_order_service(
                 po=po,
                 reason="Increase quantity",

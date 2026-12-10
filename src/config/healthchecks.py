@@ -63,13 +63,6 @@ def _redis_status():
             return "connected" if client.ping() else "disconnected"
     except (RedisError, OSError, ValueError, TypeError) as exc:
         logger.warning("Redis readiness failed (%s)", type(exc).__name__)
-        try:
-            from django.core.cache import cache
-            cache.set("health_check_ping", "1", 10)
-            if cache.get("health_check_ping") == "1":
-                return "connected"
-        except Exception:
-            pass
         return "disconnected"
 
 

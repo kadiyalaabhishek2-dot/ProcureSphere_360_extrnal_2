@@ -2110,7 +2110,6 @@ class FiscalPeriodAdminForm(BootstrapValidationMixin, forms.ModelForm):
 
         self.fields["start_date"].input_formats = ["%Y-%m-%d"]
         self.fields["end_date"].input_formats = ["%Y-%m-%d"]
-        current_year = timezone.localdate().year
         self.fields["year"].widget.attrs["min"] = "2000"
         self.fields["year"].widget.attrs["max"] = "2100"
         self.fields["period_number"].widget.attrs["min"] = "1"

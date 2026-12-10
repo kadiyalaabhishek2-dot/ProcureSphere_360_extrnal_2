@@ -1,5 +1,6 @@
 import pytest
 from django.template import Context, Template
+
 from apps.audit.models import AuditLog
 
 

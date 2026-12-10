@@ -1,11 +1,17 @@
 from decimal import Decimal
+
 import pytest
 from django.utils import timezone
-from apps.organization.models import Organization, Department, CostCenter, FiscalPeriod
+
+from apps.accounts.models import Role, User
 from apps.budgets.models import Budget
-from apps.budgets.services import validate_budget_availability_service, check_and_reserve_budget_service
-from apps.accounts.models import User, Role
-from apps.requisitions.models import PurchaseRequisition, PRLine
+from apps.budgets.services import (
+    check_and_reserve_budget_service,
+    validate_budget_availability_service,
+)
+from apps.organization.models import CostCenter, Department, FiscalPeriod, Organization
+from apps.requisitions.models import PRLine, PurchaseRequisition
+
 
 @pytest.mark.django_db
 def test_budget_fallback_when_fiscal_period_exists_but_no_budget():

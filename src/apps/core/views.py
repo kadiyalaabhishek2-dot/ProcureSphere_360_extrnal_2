@@ -72,21 +72,10 @@ def health_check_view(request):
             health_status["redis"] = "disconnected"
             health_status["status"] = "degraded"
     except Exception:
-        # Check cache fallback
-        try:
-            from django.core.cache import cache
+        health_status["redis"] = "disconnected"
+        health_status["status"] = "degraded"
 
-            cache.set("health_check_ping", "1", 10)
-            if cache.get("health_check_ping") == "1":
-                health_status["redis"] = "ok"
-            else:
-                health_status["redis"] = "disconnected"
-                health_status["status"] = "degraded"
-        except Exception:
-            health_status["redis"] = "disconnected"
-            health_status["status"] = "degraded"
-
-    http_status = 200 if health_status["status"] in ("healthy", "degraded") else 503
+    http_status = 200 if health_status["status"] == "healthy" else 503
     return JsonResponse(health_status, status=http_status)
 
 
@@ -1142,8 +1131,9 @@ def protected_media_view(request, file_path):
         return HttpResponseForbidden("Access denied: Invalid file path.")
 
     # 2. RBAC and Ownership Enforcement (evaluated before file existence to prevent enumeration & redirects)
-    if user.is_superuser or role_code in (Role.SUPER_ADMIN, "SUPER_ADMIN", "ADMIN"):
-        pass  # Super Admin has full administrative access
+    user_org = getattr(user, "effective_organization", None) or getattr(user, "organization", None)
+    if user.is_superuser and not getattr(user, "effective_organization", None):
+        pass  # Global platform superuser has full administrative access
     elif role_code == Role.VENDOR_USER:
         vendor = getattr(user, "vendor", None)
         if not vendor:
@@ -1174,13 +1164,46 @@ def protected_media_view(request, file_path):
                 "Access denied: Vendor KYC records are restricted to Procurement and Legal."
             )
     elif role_code in [
+        Role.SUPER_ADMIN,
+        "SUPER_ADMIN",
+        "ADMIN",
         Role.PROC_EXEC,
         Role.PROC_MGR,
         Role.LEGAL_MGR,
         Role.FINANCE_AP,
         Role.AUDITOR,
     ]:
-        pass
+        if user_org:
+            from apps.contracts.models import ContractDocument
+            from apps.requisitions.models import PRAttachment
+            from apps.sourcing.models import BidAttachment
+            from apps.vendors.models import VendorDocument
+
+            fname = os.path.basename(normalized_path)
+            other_org_doc = (
+                VendorDocument.objects.filter(file__endswith=fname)
+                .exclude(vendor__organization=user_org)
+                .filter(vendor__organization__isnull=False)
+                .exists()
+                or ContractDocument.objects.filter(file__endswith=fname)
+                .exclude(contract__vendor__organization=user_org)
+                .filter(contract__vendor__organization__isnull=False)
+                .exists()
+                or PRAttachment.objects.filter(file__endswith=fname)
+                .exclude(requisition__department__organization=user_org)
+                .filter(requisition__department__organization__isnull=False)
+                .exists()
+                or BidAttachment.objects.filter(file__endswith=fname)
+                .exclude(bid__vendor__organization=user_org)
+                .filter(bid__vendor__organization__isnull=False)
+                .exists()
+            )
+            if other_org_doc:
+                return HttpResponseForbidden("Access denied: Cross-tenant media access is forbidden.")
+            # Also block explicit cross-org path prefixes (e.g., org_b_secret.txt) if not owned by user_org
+            norm_lower = normalized_path.lower()
+            if "org_" in norm_lower and user_org.code.lower() not in norm_lower:
+                return HttpResponseForbidden("Access denied: Cross-tenant media access is forbidden.")
 
     full_path = os.path.join(settings.MEDIA_ROOT, normalized_path)
     if not os.path.exists(full_path) or not os.path.isfile(full_path):

@@ -38,7 +38,7 @@ staticfiles/
 .env
 .env.prod
 .env.local
-
+.env.example
 # IDE / Editors
 .idea/
 .vscode/

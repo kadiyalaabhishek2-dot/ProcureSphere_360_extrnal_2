@@ -11,23 +11,25 @@ Verifies:
 """
 
 from decimal import Decimal
+
 import pytest
 from django.utils import timezone
+
 from apps.accounts.models import Role, User
-from apps.organization.models import Organization, Department, CostCenter, Location, FiscalPeriod
-from apps.budgets.models import Budget
 from apps.approvals.models import ApprovalPolicy
-from apps.invoices.models import MatchTolerancePolicy
+from apps.budgets.models import Budget
 from apps.core.superadmin_forms import (
-    OrganizationAdminForm,
-    DepartmentAdminForm,
-    CostCenterAdminForm,
-    LocationAdminForm,
-    FiscalPeriodAdminForm,
     BudgetAdminForm,
-    UserAdminForm,
+    CostCenterAdminForm,
+    DepartmentAdminForm,
+    FiscalPeriodAdminForm,
+    LocationAdminForm,
+    OrganizationAdminForm,
     PolicyAdminForm,
+    UserAdminForm,
 )
+from apps.invoices.models import MatchTolerancePolicy
+from apps.organization.models import CostCenter, Department, FiscalPeriod, Location, Organization
 
 
 @pytest.fixture
@@ -362,6 +364,7 @@ class TestAllFormsValidation:
 
     def test_policy_form_edit_mode_preserves_valid_policy(self, org_and_masters):
         import json
+
         from apps.accounts.models import Role
         org = org_and_masters["org"]
         role = Role.objects.first()
